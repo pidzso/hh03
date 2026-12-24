@@ -1,0 +1,943 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{plain}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+
+\newcommand{\capt}{\operatorname{cap}}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\pre}[2]{\{#1\prec #2\}}
+\newcommand{\tN}{\mathsf{N}}
+\newcommand{\tS}{\mathsf{S}}
+\newcommand{\tE}{\mathsf{E}}
+\newcommand{\tW}{\mathsf{W}}
+\newcommand{\tNE}{\mathsf{NE}}
+\newcommand{\tNW}{\mathsf{NW}}
+\newcommand{\tSE}{\mathsf{SE}}
+\newcommand{\tSW}{\mathsf{SW}}
+
+\title{Three candidates suffice in city-block elections, and two hold every rival to five eighths}
+\author{Bal\'azs Pej\'o\\[2pt] {\small CrySyS Lab, Budapest University of Technology and Economics, Budapest, Hungary}\\ {\small\texttt{pejo@crysys.hu}}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Voters and candidates are points of the plane, and voters prefer nearer candidates. A set of candidates is a Condorcet winning set if, for every other candidate $d$, more than half of the voters prefer some member of the set to $d$. For the city-block and the maximum distance, Lassota, Vetta and von Stengel proved that some four candidates always form such a set, showed that one is not always enough, and asked for the gap to be closed. We prove that three candidates always suffice, for every number of voters. For even numbers this is exact: one set of seven candidates needs three for every even $n\ge 6$, while two suffice for at most five voters with arbitrary rankings. Every candidate nearest to a median point of the voters belongs to a pair that holds every rival to at most $5/8$ of the voters, and $5/8$ is best possible for such pairs. A computer-assisted proof shows that among at most eight candidates some pair holds every rival to at most half of the voters. So an election with an odd number of voters that needs three candidates, if there is one, has at least nine.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Condorcet winning set, Condorcet dimension, spatial voting, city-block distance, maximum norm, computer-assisted proof.
+
+\noindent\textbf{MSC 2020:} 91B12 (primary); 91B14, 05C20, 68V05 (secondary).
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+
+In an election every voter ranks the candidates. A \emph{Condorcet winner} is a candidate whom a majority prefers to $d$, for every other candidate $d$. Such a candidate need not exist. Elkind, Lang and Saffidine \cite{ELS} therefore proposed to elect a small set. A set $T$ of candidates is a \emph{Condorcet winning set} if, for every candidate $d$ outside $T$, more than half of the voters prefer some member of $T$ to $d$; the member may depend on the voter. The \emph{Condorcet dimension} of the election is the least size of such a set.
+
+In \emph{spatial voting} voters and candidates are points of a space with a distance, and a voter prefers the nearer of two candidates. On a line, for an odd number of voters and strict preferences, the candidate nearest to the median voter is a Condorcet winner. We study the plane with the \emph{city-block distance}, $\nrm{(x,y)}=|x|+|y|$, also called Manhattan or $\ell_1$ distance. The map $(x,y)\mapsto(x+y,x-y)$ carries it isometrically to the plane with the \emph{maximum norm} $\max(|X|,|Y|)$, so every result below holds for both distances.
+
+Lassota, Vetta and von Stengel \cite{LVS} started the study of the Condorcet dimension in these two planes. They take the number of voters odd and all preferences strict. They prove that the dimension is at most $4$, give an election of dimension at least $2$, and write in their conclusion that ``closing the gap between the lower and upper bounds is an intriguing problem''. The journal version \cite{LVSj} states the bound $3$. The later arXiv version \cite{LVS}, from which we quote, proves the bound $4$ and thanks a reader who found an error in an earlier version that had claimed the bound $3$.
+
+\subsection{Results}
+
+Let $C$ be a finite set of candidates in the plane and let $\mu$ be a probability measure on the plane, the distribution of the voters. An election with $n$ voters gives each voter mass $1/n$; several voters may stand at the same point. For a candidate $d$ and a nonempty set $T$ of candidates let
+\[
+\capt(d;T)=\mu\{v:\ \nrm{v-d}<\nrm{v-t}\ \text{ for every } t\in T\},
+\]
+the share of the voters who strictly prefer $d$ to all members of $T$. We call it the \emph{capture} of $d$ against $T$. Preferences are \emph{strict} if no voter is equally far from two candidates. In that case a voter outside the captured set prefers some member of $T$ to $d$. So with strict preferences $T$ is a Condorcet winning set if and only if $\capt(d;T)<1/2$ for every $d\in C$, and for odd $n$ this is the same as $\capt(d;T)\le 1/2$ for every $d\in C$.
+
+\begin{mainthm}\label{thm:A}
+\textup{(i)} Let $C$ be a finite nonempty set in the plane with the city-block distance, and let $\mu$ be a probability measure of finite support. Then there is a set $T\subseteq C$ with at most three members such that $\capt(d;T)<1/2$ for every $d\in C$. In particular, with strict preferences the Condorcet dimension is at most $3$ for every number of voters, odd or even.
+
+\textup{(ii)} There is a set of seven candidates in this plane such that for every even $n\ge 6$ some election with $n$ distinct voters and these candidates has strict preferences and Condorcet dimension exactly $3$.
+
+Both statements hold for the maximum norm as well.
+\end{mainthm}
+
+The candidates and voters of (ii) are given in Section~\ref{sec:even}; the proof there is a table that can be checked by hand. No smaller number of voters would do, even without any geometry.
+
+\begin{mainthm}\label{thm:B}
+\textup{(i)} Let four voters rank strictly a finite set $C$ with at least two members. Then there is a set $T$ of two candidates such that every candidate is preferred to both members of $T$ by at most one voter.
+
+\textup{(ii)} Every election with at most five voters and strict rankings of a finite set of candidates has Condorcet dimension at most $2$.
+
+So $6$ is the least number of voters of an election of Condorcet dimension $3$, for arbitrary rankings and also in the plane with the city-block distance or the maximum norm. For even $n$, dimension $3$ occurs in these planes exactly for $n\ge 6$.
+\end{mainthm}
+
+For odd $n$ we do not know whether three candidates are ever needed. The next two theorems say what pairs can do. A \emph{median point} of $\mu$ is a point $p$ such that each of the open half-planes $\{x<p_x\}$, $\{x>p_x\}$, $\{y<p_y\}$, $\{y>p_y\}$ has measure at most $1/2$. The median points form a closed box, which is not empty.
+
+\begin{mainthm}\label{thm:C}
+\textup{(i)} Let $\mu$ be a Borel probability measure on the plane with the city-block distance, $p$ a median point of $\mu$, $C$ a finite nonempty set of candidates, and $c$ any candidate nearest to $p$. Then there is a set $T\subseteq C$ with $c\in T$ and at most two members such that $\capt(d;T)\le 5/8$ for every $d\in C$.
+
+\textup{(ii)} The constant $5/8$ cannot be lowered in \textup{(i)}: for every $k\ge 1$ there is an election with $8k+1$ distinct voters, eight candidates and strict preferences, with only one median point $o$ and only one candidate $c$ nearest to $o$, such that every $T$ with $c\in T$ and at most two members has $\capt(d;T)\ge 5k/(8k+1)$ for some candidate $d$.
+
+Both statements hold for the maximum norm, where $p$ is a point such that each of the open half-planes $X+Y<p_X+p_Y$, $X+Y>p_X+p_Y$, $X-Y<p_X-p_Y$, $X-Y>p_X-p_Y$ has measure at most $1/2$.
+\end{mainthm}
+
+\begin{mainthm}\label{thm:D}
+Let $C$ be a nonempty set of at most eight candidates in the plane with the city-block distance or the maximum norm, and let $\mu$ be a probability measure of finite support. Then there is a set $T\subseteq C$ with at most two members such that $\capt(d;T)\le 1/2$ for every $d\in C$. So an election in one of these planes with an odd number of voters, strict preferences and Condorcet dimension $3$, if there is one, has at least nine candidates.
+\end{mainthm}
+
+Theorem~\ref{thm:D} is computer-assisted: Section~\ref{sec:eight} reduces it to a finite statement, which is decided by exact certificates. Theorems~\ref{thm:A}, \ref{thm:B} and \ref{thm:C} are proved by hand; the explicit elections in them are given by integer coordinates and short tables.
+
+\subsection{Relation to earlier work}\label{sec:earlier}
+
+\emph{The plane.} De Azevedo and Hennebelle \cite{AH} proved that three candidates suffice for \emph{peer selection} in the same two planes, where the members of the winning set are chosen among the voters. They also proved that a single candidate always holds every rival to $3/4$ of the voters, which is best possible, and that four candidates suffice for the Euclidean distance. They leave open whether peer selection is easier than the general case. Theorem~\ref{thm:A}(i) proves the bound $3$ stated in \cite{LVSj}, and extends it to even numbers of voters; to our knowledge no correct proof has appeared before. Section~\ref{sec:further} shows that the rule of taking three of the four candidates nearest to the median point in the four quadrants, which version~4 of \cite{LVS} uses for the bound $3$, can fail.
+
+\emph{Small elections.} For arbitrary rankings Geist \cite{Geist} found, with a satisfiability solver, an election of Condorcet dimension $3$ with six voters and six candidates, and examples with ten and with twelve voters. Laforest found one with eight voters and thirteen candidates, as quoted in \cite{ELS}. To our knowledge the elections of Theorem~\ref{thm:A}(ii) are the first planar examples, and their candidate set is the first single one that serves every even $n\ge 6$. In the other direction Geist verified by satisfiability solving, in a table of results that \cite{Geist} calls preliminary, that two candidates suffice for four voters and at most seven candidates, and for five voters and at most eight. Theorem~\ref{thm:B} shows this for any number of candidates. Hence six voters, attained by Geist's example, is the least number.
+
+\emph{Pairs.} For pairs in arbitrary elections the best known bound is $3/4$, due to Song, Nguyen and Lin \cite{SNL}. Ashok, Azmi and Govindarajan \cite{AAG} proved that every finite set $P$ of points in the plane contains two points that meet every axis-parallel rectangle with more than $5/8$ of the points of $P$. By Lemma~\ref{lem:cone} the voters who prefer $d$ to $t$ lie in a half-plane that is bounded by a horizontal or vertical line and misses $t$. So the voters whom $d$ wins from two voters lie in an axis-parallel rectangle that misses both, and this gives the constant $5/8$ for pairs of \emph{voters}; see \cite{AH} for this reduction. For pairs of candidates we need a different argument. The counting over farthest candidates in our proof uses an idea of Langevin's thesis \cite{Langevin}: among a few extreme candidates one is the least preferred for a fixed share of the voters. The thesis uses it to show that a single candidate holds every rival to $3/4$ in the city-block plane. We use it relative to a fixed candidate $c$.
+
+\emph{Few candidates.} An election with an odd number of voters and Condorcet dimension $3$ has at least seven candidates, for arbitrary rankings \cite{ELS}. By \cite{ELS}, Cervone, Hardin and Zwicker constructed one with seven candidates and $21$ voters. Theorem~\ref{thm:D} shows that the plane needs more. To our knowledge it is the first bound of this kind for spatial elections.
+
+\emph{Arbitrary elections.} Without geometry five candidates always suffice \cite{SNL}, which improved the bound six of Charikar, Lassota, Ramakrishnan, Vetta and Wang \cite{CLRVW}. An unrefereed manuscript \cite{Hex}, generated by an AI system and contributed by Ramakrishnan and Wang, constructs an election in which every three candidates lose; its record states that the proofs have been formalized in Lean. If this is correct, the best general bound is four or five, and three candidates do not suffice in general as they do in our two planes.
+
+\subsection{Ideas of the proofs}\label{sec:ideas}
+
+\emph{Theorem~\ref{thm:A}(i).} The coordinates of the voters have medians, and the median points form a box $B$. A candidate outside $B$ lies beyond one side or beyond one corner of $B$. If $c$ lies beyond the upper right corner, then a rival of $c$ further up and to the right wins only voters beyond a median line, so fewer than half. If $c$ lies beyond the upper side, a rival in one of two neighbouring directions wins either fewer than half of the voters, or exactly one of at most four sets of measure $1/2$ bounded by median lines. So a challenger in a direction that is covered by a chosen candidate wins fewer than half of the voters or exactly one of these sets. We choose the candidates as those touched by a ball that contains no candidate inside. If the touched ones do not cover all directions, we move the ball away from them until it hits a new candidate, a \emph{blocker}, which covers a missing direction. The process ends with at most three candidates. Either some of them win, or the challengers that win half of the voters win only a few fixed sets of measure $1/2$, and a short exchange argument gives at most three candidates that win.
+
+\emph{Theorem~\ref{thm:B}(i).} We choose disjoint top segments of the four rankings such that the next candidate of each of three voters lies in the segment of the fourth, and make this fourth segment as small as possible. Then the next candidates name the pair, after at most one change of the segments.
+
+\emph{Theorem~\ref{thm:C}(i).} The rivals that beat $c$ by a majority lie in three narrow strips. Among them we look at the four extreme ones in the two diagonal directions. Every voter has a farthest rival among these four, and does not help this rival against a pair that contains $c$ and any other of them. A count over the four quadrants shows that one of the four can be discarded. We repeat this until all remaining rivals lie in one strip.
+
+\emph{Theorem~\ref{thm:D}.} If every pair loses, the majority relation can be assumed to be a tournament in which every two candidates are beaten by a common third one. There is one such tournament on seven vertices and there are five on eight. For each of them the possible positions of the candidates fall into finitely many cases, and in each case a nonnegative combination of the captures contradicts the assumption.
+
+\section{Preliminaries}\label{sec:prelim}
+
+For a point $z=(z_x,z_y)$ put
+\[
+\sigma(z)=z_x+z_y,\qquad \delta(z)=z_x-z_y ,\qquad\text{so that}\qquad \nrm{z}=\max(|\sigma(z)|,|\delta(z)|).
+\]
+For points $d$, $c$ and a set $T$ of points let $\pre dc$ be the set of the points $v$ with $\nrm{v-d}<\nrm{v-c}$, and $\pre dT=\bigcap_{t\in T}\pre dt$. So $\capt(d;T)=\mu\pre dT$, and this is $0$ if $d\in T$. We write $\pre d{c,c'}$ for $\pre d{\{c,c'\}}$. A finite nonempty set $T\subseteq C$ \emph{wins} if $\capt(d;T)<1/2$ for every $d\in C$.
+
+The \emph{east cone} of a point $c$ is the set of the points $d$ with $d_x-c_x\ge|d_y-c_y|$. The north, west and south cones are defined in the same way by $d_y-c_y\ge|d_x-c_x|$, $c_x-d_x\ge|d_y-c_y|$ and $c_y-d_y\ge|d_x-c_x|$. The four cones cover the plane.
+
+\begin{lemma}\label{lem:cone}
+If $d$ lies in the east cone of $c$, then $\pre dc\subseteq\{x>c_x\}$. If $d$ lies in the north, west or south cone of $c$, then $\pre dc$ lies in $\{y>c_y\}$, $\{x<c_x\}$ or $\{y<c_y\}$, respectively.
+\end{lemma}
+
+\begin{proof}
+Let $d$ be in the east cone and $v_x\le c_x$. Then $|v_x-d_x|-|v_x-c_x|=d_x-c_x$ and $|v_y-d_y|-|v_y-c_y|\ge-|d_y-c_y|$, so $\nrm{v-d}-\nrm{v-c}\ge(d_x-c_x)-|d_y-c_y|\ge 0$. The other cones follow by symmetry.
+\end{proof}
+
+A half-plane bounded by a diagonal line through $c$ is the union of two neighbouring cones:
+\begin{equation}\label{eq:halfplanes}
+\begin{array}{ll}
+P_1(c)=\{\sigma\ge\sigma(c)\}\ \text{(north and east)},\quad & P_2(c)=\{\delta\le\delta(c)\}\ \text{(north and west)},\\[2pt]
+P_3(c)=\{\sigma\le\sigma(c)\}\ \text{(south and west)},\quad & P_4(c)=\{\delta\ge\delta(c)\}\ \text{(south and east)}.
+\end{array}
+\end{equation}
+Indeed, if $\sigma(d)\ge\sigma(c)$, then the numbers $d_x-c_x$ and $d_y-c_y$ have a sum $\ge 0$, so one of them is at least the absolute value of the other. The rest follows by symmetry.
+
+\section{Three candidates suffice}\label{sec:three}
+
+This section proves Theorem~\ref{thm:A}(i). Let $C$ and $\mu$ be as there. All sets of voters are read inside the finite support of $\mu$, so every nonempty set of voters has positive measure. A set of voters is \emph{heavy} if its measure is at least $1/2$. So $T$ wins if and only if no set $\pre dT$ with $d\in C$ is heavy.
+
+\subsection{The median box and the types of candidates}
+
+\emph{General position.} It is enough to prove the theorem when no two candidates share the value of $x$, $y$, $\sigma$ or $\delta$ and no candidate shares its $x$- or $y$-coordinate with a voter. For suppose that no $T\subseteq C$ with at most three members wins. Then for each such $T$ there is a candidate $d_T$ with $\pre{d_T}T$ heavy. This rests on finitely many strict inequalities between distances. They persist when the candidates are moved a little while the voters stay fixed. So after a small move into general position there is still no winning $T$ with at most three members.
+
+\emph{Medians.} Let $a_1\le a_2$ be the least and the greatest median of the $x$-coordinate of $\mu$, let $b_1\le b_2$ be those of the $y$-coordinate, and let $B=[a_1,a_2]\times[b_1,b_2]$ be the \emph{median box}. These four numbers are coordinates of voters. The sets $\{x<a_1\}$, $\{x>a_2\}$, $\{y<b_1\}$ and $\{y>b_2\}$ are not heavy. If $a_1<a_2$, then no voter has $a_1<x<a_2$, and the two sets
+\[
+H_{\tW}=\{x\le a_1\},\qquad H_{\tE}=\{x\ge a_2\}
+\]
+are complementary and have measure exactly $1/2$. If $b_1<b_2$, the same holds for $H_{\tS}=\{y\le b_1\}$ and $H_{\tN}=\{y\ge b_2\}$. We call these at most four sets the \emph{median halves}. A heavy set that is contained in a median half is equal to it.
+
+\emph{Types.} By general position a candidate outside $B$ has one of eight \emph{types}. The corner types are $\tNE$ ($x>a_2$, $y>b_2$), $\tNW$ ($x<a_1$, $y>b_2$), $\tSW$ ($x<a_1$, $y<b_1$) and $\tSE$ ($x>a_2$, $y<b_1$). The strip types are $\tN$ ($a_1<x<a_2$, $y>b_2$), $\tS$ ($a_1<x<a_2$, $y<b_1$), $\tE$ ($x>a_2$, $b_1<y<b_2$) and $\tW$ ($x<a_1$, $b_1<y<b_2$).
+
+\emph{Sides.} We number the four diagonal directions: side $1$ is where $\sigma$ is large, side $2$ where $\delta$ is small, side $3$ where $\sigma$ is small, and side $4$ where $\delta$ is large. The types \emph{cover} sides as follows (Figure~\ref{fig:box}):
+\[
+\tNE:1,\quad \tN:1,2,\quad \tNW:2,\quad \tW:2,3,\quad \tSW:3,\quad \tS:3,4,\quad \tSE:4,\quad \tE:4,1.
+\]
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.9]
+\begin{scope}
+\fill[black!12] (0,0) rectangle (3,2);
+\draw[thick] (0,0) rectangle (3,2);
+\foreach \x in {0,3} \draw[dashed] (\x,-1.7)--(\x,3.7);
+\foreach \y in {0,2} \draw[dashed] (-1.9,\y)--(4.9,\y);
+\node at (1.5,1) {$B$};
+\node[align=center] at (4,2.9) {$\tNE$\\[-2pt]\footnotesize side 1};
+\node[align=center] at (1.5,2.9) {$\tN$\\[-2pt]\footnotesize sides 1, 2};
+\node[align=center] at (-1,2.9) {$\tNW$\\[-2pt]\footnotesize side 2};
+\node[align=center] at (-1,1) {$\tW$\\[-2pt]\footnotesize sides 2, 3};
+\node[align=center] at (-1,-0.9) {$\tSW$\\[-2pt]\footnotesize side 3};
+\node[align=center] at (1.5,-0.9) {$\tS$\\[-2pt]\footnotesize sides 3, 4};
+\node[align=center] at (4,-0.9) {$\tSE$\\[-2pt]\footnotesize side 4};
+\node[align=center] at (4,1) {$\tE$\\[-2pt]\footnotesize sides 4, 1};
+\node[below] at (0,-1.7) {\footnotesize $a_1$};
+\node[below] at (3,-1.7) {\footnotesize $a_2$};
+\node[left] at (-1.9,0) {\footnotesize $b_1$};
+\node[left] at (-1.9,2) {\footnotesize $b_2$};
+\node at (1.5,-2.8) {(a)};
+\end{scope}
+\begin{scope}[shift={(9.6,1)}]
+\fill[black!12] (1.6,0)--(0,1.6)--(-1.6,0)--(0,-1.6)--cycle;
+\draw[thick] (1.6,0)--(0,1.6)--(-1.6,0)--(0,-1.6)--cycle;
+\draw[dotted] (-1.1,2.7)--(2.7,-1.1);
+\draw[dotted] (1.1,2.7)--(-2.7,-1.1);
+\draw[dotted] (-2.7,1.1)--(1.1,-2.7);
+\draw[dotted] (2.7,1.1)--(-1.1,-2.7);
+\fill (0,0) circle (1.2pt) node[right] {\footnotesize $z$};
+\fill (-0.5,1.1) circle (2pt) node[above=3pt] {\footnotesize $c$};
+\draw[dashed] (-0.5,1.1)--(-2.1,2.7);
+\draw[dashed] (-0.5,1.1)--(1.1,2.7);
+\draw[dashed] (-0.5,1.1)--(2.7,-2.1);
+\node at (1.75,1.75) {\footnotesize side 1};
+\node at (-1.95,1.3) {\footnotesize side 2};
+\node at (-1.75,-1.75) {\footnotesize side 3};
+\node at (1.4,-2.05) {\footnotesize side 4};
+\node at (0,-3.8) {(b)};
+\end{scope}
+\end{tikzpicture}
+\caption{(a) The median box $B$, the eight types of candidates outside $B$ and the sides they cover. (b) A free ball with centre $z$ and the four half-planes beyond its edges (dotted lines), the sides $1$ to $4$; every candidate is on at least one side. The dashed lines bound the cones of a touched candidate $c$. If $c$ has type $\tN$, every candidate on side $1$ is in the north or the east cone of $c$, and every candidate on side $2$ is in the north or the west cone.}\label{fig:box}
+\end{figure}
+
+\begin{lemma}\label{lem:K}
+Let $c$ be a candidate outside $B$ whose type covers side $i$, and let $d\ne c$ be a candidate in $P_i(c)$.
+\begin{enumerate}
+\item[(a)] If $c$ is of corner type, then $\pre dc$ is not heavy.
+\item[(b)] If $c$ is of type $\tN$, then $\pre dc$ is not heavy when $d$ is in the north cone of $c$, is contained in $H_{\tE}$ when $d$ is in the east cone, and in $H_{\tW}$ when $d$ is in the west cone. The corresponding statements hold for the types $\tE$, $\tS$ and $\tW$ by symmetry.
+\end{enumerate}
+So in every case a heavy $\pre dc$ is a median half.
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:halfplanes} and Lemma~\ref{lem:cone}, for $c$ of type $\tNE$ and $i=1$ the set $\pre dc$ lies in $\{y>c_y\}\subseteq\{y>b_2\}$ or in $\{x>c_x\}\subseteq\{x>a_2\}$. Neither is heavy. For $c$ of type $\tN$ and $i\in\{1,2\}$ the candidate $d$ is in the north, east or west cone of $c$. Now $\{y>c_y\}\subseteq\{y>b_2\}$ is not heavy, and $\{x>c_x\}=H_{\tE}$ and $\{x<c_x\}=H_{\tW}$ because $a_1<c_x<a_2$. The other types follow by symmetry.
+\end{proof}
+
+A nonempty set $T_0\subseteq C$ is \emph{tame} if every heavy set $\pre d{T_0}$ with $d\in C$ is a median half.
+
+All notions above are invariant under translations and under the eight symmetries of the square (generated by the reflections $x\mapsto-x$ and $x\leftrightarrow y$), when types and sides are permuted accordingly. By ``the image'' of a statement we mean its image under such a symmetry.
+
+\subsection{From tame pairs to winning triples}
+
+\begin{lemma}\label{lem:exchange}
+Let $T_0\subseteq C$ be nonempty, and let $H$ and $H'$ be complementary sets of voters of measure $1/2$. If every heavy set $\pre d{T_0}$ is $H$ or $H'$, and both occur, then some pair of candidates wins.
+\end{lemma}
+
+\begin{proof}
+Let $E$ and $E'$ be the sets of the candidates $d$ with $\pre d{T_0}=H$ and with $\pre d{T_0}=H'$. Choose $h\in H$ and $h'\in H'$, let $a$ be a member of $E$ nearest to $h$, and $a'$ a member of $E'$ nearest to $h'$. A voter in $H$ is nearer to $a$, and a voter in $H'$ nearer to $a'$, than to all of $T_0$. So $\pre d{a,a'}\subseteq\pre d{T_0}$ for every $d$. Suppose that $\pre d{a,a'}$ is heavy. Then $\pre d{T_0}$ is heavy, so it is $H$ or $H'$, and by its measure it equals $\pre d{a,a'}$. If it is $H$, then $d\in E$ and $\nrm{h-d}<\nrm{h-a}$, against the choice of $a$. The case $H'$ is the same with $a'$.
+\end{proof}
+
+\begin{lemma}\label{lem:pairs}
+If $T_0$ is tame and $|T_0|\le 2$, then some $T\subseteq C$ with $|T|\le 3$ wins.
+\end{lemma}
+
+\begin{proof}
+Say that $T$ \emph{dominates} $T_0$ if for every voter some member of $T$ is at least as near as every member of $T_0$; this holds if $T\supseteq T_0$. In that case $\pre dT\subseteq\pre d{T_0}$ for every $d$. So a heavy $\pre dT$ is a median half and equal to $\pre d{T_0}$, and $T$ is tame as well.
+
+(i) \emph{No two heavy sets $\pre d{T_0}$ are complementary.} If there is no heavy one, $T_0$ wins. Otherwise at most two median halves occur among them, and two different ones meet, since disjoint sets of measure $1/2$ are complementary. So there is a voter $v$ in all heavy sets $\pre d{T_0}$. Let $f$ be a candidate nearest to $v$. Then $T=T_0\cup\{f\}$ dominates $T_0$. A heavy $\pre dT$ would be equal to $\pre d{T_0}$ and so contain $v$, but $d$ is not nearer to $v$ than $f$. So $T$ wins.
+
+(ii) \emph{Two heavy sets $\pre d{T_0}$ are complementary median halves $X$ and $X'$.} Choose voters $v\in X$ and $v'\in X'$. Let $a$ be nearest to $v$ among the candidates $d$ with $\pre d{T_0}=X$, and $a'$ nearest to $v'$ among those with $\pre d{T_0}=X'$. The pair $T_1=\{a,a'\}$ dominates $T_0$, by $a$ for the voters in $X$ and by $a'$ for the voters in $X'$. So $T_1$ is tame. If $\pre d{T_1}=X$, then $\pre d{T_0}=X$ and $d$ is nearer to $v$ than $a$, against the choice of $a$. In the same way $\pre d{T_1}\ne X'$. So every heavy $\pre d{T_1}$ is one of the other two median halves, if these exist, and they are complementary. If both occur, some pair wins by Lemma~\ref{lem:exchange}. If not, (i) applies to $T_1$.
+\end{proof}
+
+\subsection{Free balls}
+
+A \emph{free ball} $(z,r)$ consists of a point $z$ and a radius $r>0$ such that no candidate is at distance less than $r$ from $z$. It \emph{touches} the candidates at distance exactly $r$. A candidate $d$ is on side $1$, $2$, $3$ or $4$ of the ball if
+\[
+\sigma(d)-\sigma(z)\ge r,\quad \delta(d)-\delta(z)\le-r,\quad \sigma(d)-\sigma(z)\le-r,\quad\text{or}\quad \delta(d)-\delta(z)\ge r,
+\]
+respectively. Every candidate is on at least one side, and never on two opposite sides. A touched candidate $c$ satisfies $|\sigma(c)-\sigma(z)|\le r$ and $|\delta(c)-\delta(z)|\le r$. So if $c$ is touched, then every candidate on side $i$ lies in $P_i(c)$, and if in addition the type of $c$ covers side $i$, Lemma~\ref{lem:K} applies. In particular:
+\begin{equation}\label{eq:tame}
+\begin{minipage}{0.85\textwidth}
+if a free ball touches all members of $T_0$, no candidate is in $B$, and every candidate is on a side that is covered by the type of a member of $T_0$, then $T_0$ is tame.
+\end{minipage}
+\end{equation}
+
+\begin{lemma}\label{lem:square}
+Let $c,c',d,e$ be points with $2h=\delta(c')-\delta(c)>0$, and let $I$ be an interval of length $2h$ that contains $\sigma(c)$ and $\sigma(c')$. If $\delta(d)$ and $\delta(e)$ lie strictly between $\delta(c)$ and $\delta(c')$, $\sigma(d)\le\min I$ and $\sigma(e)\ge\max I$, then $\pre d{c,c'}$ and $\pre e{c,c'}$ are disjoint. The same holds with $\sigma$ and $\delta$ exchanged.
+\end{lemma}
+
+\begin{proof}
+Translate so that $I=[-h,h]$, $\delta(c)=-h$ and $\delta(c')=h$. Let $v$ be a point with $\sigma(v)=s$, $\delta(v)=t$ that is nearer to $d$ and to $e$ than to $c$, and let $D=\nrm{v-c}=\max(|s-\sigma(c)|,|t+h|)$. Then $D>s-\sigma(d)\ge s+h$ and $D>\sigma(e)-s\ge h-s$, so $D>h+|s|\ge|s-\sigma(c)|$. Hence $D=|t+h|>h+|s|$. If $t\le-h$, then $D=-h-t<\delta(d)-t\le\nrm{v-d}$, a contradiction. So $t>|s|$. In the same way, if $v$ is nearer to $d$ and to $e$ than to $c'$, then $t<-|s|$. Both cannot hold.
+\end{proof}
+
+\begin{remark}\label{rem:order}
+We have $|\sigma(c)-\sigma(c')|\le\delta(c')-\delta(c)$ if and only if $c_x\le c'_x$ and $c_y\ge c'_y$. If this holds and a ball $(z,r)$ touches $c$ and $c'$, then $2h=\delta(c')-\delta(c)\le 2r$, and there is an interval $I$ of length $2h$ with $\sigma(c),\sigma(c')\in I\subseteq[\sigma(z)-r,\sigma(z)+r]$. A candidate on side $3$ then has $\sigma\le\min I$, and one on side $1$ has $\sigma\ge\max I$.
+\end{remark}
+
+\begin{lemma}\label{lem:inbox}
+If some candidate $c$ lies in $B$, then some $T\subseteq C$ with $|T|\le3$ wins.
+\end{lemma}
+
+\begin{proof}
+By general position $a_1<c_x<a_2$ and $b_1<c_y<b_2$. By Lemma~\ref{lem:cone} every $\pre dc$ with $d\neq c$ lies in one of the sets $\{x>c_x\}=H_{\tE}$, $\{x<c_x\}=H_{\tW}$, $\{y>c_y\}=H_{\tN}$, $\{y<c_y\}=H_{\tS}$. So $\{c\}$ is tame, and Lemma~\ref{lem:pairs} applies.
+\end{proof}
+
+By Lemma~\ref{lem:inbox} we may assume from here to the end of the section that no candidate lies in $B$.
+
+\begin{lemma}\label{lem:partner}
+Let a free ball $(z,r)$ touch $c$ of type $\tN$ and $c'$ of type $\tSE$ or $\tE$. Let $e$ be a candidate in the east cone of $c$ and not in its north cone, with $\delta(e)<\delta(c')$, such that $\pre e{c,c'}$ is heavy. Then $\{c,c'\}$ is tame.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:K} the heavy set $\pre e{c,c'}$ is $H_{\tE}$. As $e$ is in the east cone and not in the north cone of $c$, and by general position, $\sigma(e)>\sigma(c)$ and $\delta(c)<\delta(e)<\delta(c')$. Both $\delta(c)$ and $\delta(c')$ lie in $[\delta(z)-r,\delta(z)+r]$, so $e$ is not on side $2$ or $4$. Since $\sigma(e)>\sigma(c)\ge\sigma(z)-r$, it is on side $1$.
+
+Let $\pre d{c,c'}$ be heavy. If $\sigma(d)\ge\sigma(c)$ or $\delta(d)\le\delta(c)$, it is a median half by Lemma~\ref{lem:K} for $c$, which covers sides $1$ and $2$. If $\delta(d)\ge\delta(c')$, it is a median half by Lemma~\ref{lem:K} for $c'$, which covers side $4$. Otherwise $\delta(c)<\delta(d)<\delta(c')$ and $\sigma(d)<\sigma(c)\le\sigma(z)+r$, so $d$ is on side $3$. Here $c_x<a_2<c'_x$ and $c_y>b_2>c'_y$. By Remark~\ref{rem:order} and Lemma~\ref{lem:square} the set $\pre d{c,c'}$ is disjoint from $\pre e{c,c'}=H_{\tE}$. Being heavy, it is $H_{\tW}$.
+\end{proof}
+
+\begin{lemma}\label{lem:cover}
+If a free ball touches all members of a set $T_0$ with $|T_0|\le3$ and their types together cover the four sides, then some $T\subseteq C$ with $|T|\le3$ wins.
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:tame} the set $T_0$ is tame, and so is every subset whose types cover the four sides. If two members cover the four sides, we use Lemma~\ref{lem:pairs}. Let no two members do so, and suppose that $T_0$ does not win. Then $\pre e{T_0}$ is heavy for some candidate $e$. Let $e$ be on side $i$ and let $c\in T_0$ cover side $i$. Then $\pre ec$ is heavy too, so by Lemma~\ref{lem:K} $c$ is of strip type. By symmetry let $c$ be of type $\tN$ and $i=1$. By Lemma~\ref{lem:K} the candidate $e$ is in the east cone of $c$ and not in its north cone.
+
+Let $c'\in T_0$ cover side $4$. It is not of type $\tS$, since $c$ and $c'$ do not cover the four sides. So it is of type $\tSE$ or $\tE$. Suppose that $\delta(e)\ge\delta(c')$. As $e$ is on side $1$, also $\sigma(e)\ge\sigma(c')$. So $e$ is in the east cone of $c'$, and $\pre e{c'}\subseteq\{x>c'_x\}\subseteq\{x>a_2\}$ is not heavy, a contradiction. Hence $\delta(e)<\delta(c')$. By Lemma~\ref{lem:partner} the pair $\{c,c'\}$ is tame, and Lemma~\ref{lem:pairs} finishes the proof.
+\end{proof}
+
+\subsection{Two opposite corners}
+
+\begin{lemma}\label{lem:opposite}
+Let a free ball $(z,r)$ touch $c$ of type $\tNW$ and $c'$ of type $\tSE$. Suppose that
+\begin{enumerate}
+\item[(a)] $z_x\le a_2$ and $z_y\le b_2$, and
+\item[(b)] $z_x\ge a_1$ and $z_y\ge b_1$, or the ball touches a candidate $p$ of type $\tNE$ or $\tN$.
+\end{enumerate}
+Then some $T\subseteq C$ with $|T|\le3$ wins. The same holds for the images of this statement.
+\end{lemma}
+
+\begin{proof}
+Let $D$ be the set of the candidates $d$ with $\pre d{c,c'}$ heavy. If $D$ is empty, $\{c,c'\}$ wins. By Lemma~\ref{lem:K}(a) for $c$ on side $2$ and $c'$ on side $4$, every $d\in D$ has $\delta(c)<\delta(d)<\delta(c')$. Both $\delta(c)$ and $\delta(c')$ lie in $[\delta(z)-r,\delta(z)+r]$, so $d$ is not on side $2$ or $4$ of the ball. So $D=D_1\cup D_3$, where the members of $D_1$ are on side $1$ and those of $D_3$ on side $3$. We have $c_x<a_1\le a_2<c'_x$ and $c_y>b_2\ge b_1>c'_y$. So by Remark~\ref{rem:order} and Lemma~\ref{lem:square} the sets $\pre d{c,c'}$ and $\pre e{c,c'}$ are disjoint for $d\in D_3$ and $e\in D_1$.
+
+\emph{Both parts are nonempty.} Then any two such sets are disjoint and heavy, so they are complementary and have measure $1/2$. Hence $\pre e{c,c'}$ is the same set $H$ for all $e\in D_1$, and $\pre d{c,c'}$ is its complement for all $d\in D_3$. By Lemma~\ref{lem:exchange} some pair wins.
+
+\emph{$D_1$ is empty and $D_3$ is not.} Among the candidates with $\delta(c)<\delta<\delta(c')$ and $\sigma\le\sigma(z)-r$ let $t$ have the largest $\sigma$. As $|\delta(t)-\delta(z)|<r$, we get $t_x<z_x\le a_2$ and $t_y<z_y\le b_2$. So $t$ is of type $\tSW$, $\tS$ or $\tW$, and covers side $3$. If no $\pre e{c,c',t}$ is heavy, $\{c,c',t\}$ wins. Otherwise take $e$ with $\pre e{c,c',t}$ heavy. Then $e\in D=D_3$, so $\sigma(e)\le\sigma(t)$ by the choice of $t$, that is, $e\in P_3(t)$. By Lemma~\ref{lem:K} $t$ is not of type $\tSW$. The exchange of $x$ and $y$ exchanges the types $\tNW$ and $\tSE$ and the types $\tS$ and $\tW$, and keeps (a). So we may assume that $t$ is of type $\tS$. Then $e$ is in the west cone of $t$ and not in its south cone.
+
+We show that some free ball touches $t$ and $c$. Let $2h=\delta(t)-\delta(c)$, so $0<2h\le2r$, and take the ball of radius $h$ given by $\delta(c)\le\delta\le\delta(t)$ and $\sigma(t)\le\sigma\le\sigma(t)+2h$. We have $\sigma(c)\ge\sigma(z)-r\ge\sigma(t)$, and $\sigma(c)-\sigma(t)\le2h$ by Remark~\ref{rem:order}, because $c_x<a_1<t_x$ and $c_y>b_2>t_y$. So the ball touches $t$ and $c$. A candidate in its interior would have $\delta(c)<\delta<\delta(t)<\delta(c')$ and $\sigma(t)<\sigma<\sigma(t)+2h\le\sigma(z)+r$. By the choice of $t$ it would have $\sigma>\sigma(z)-r$, so it would be at distance less than $r$ from $z$. So the ball is free. As $\delta(e)>\delta(c)$ and $\pre e{t,c}$ is heavy, the image of Lemma~\ref{lem:partner} under the reflection in a point shows that $\{t,c\}$ is tame, and Lemma~\ref{lem:pairs} finishes this case.
+
+\emph{$D_3$ is empty and $D_1$ is not.} If $z_x\ge a_1$ and $z_y\ge b_1$, this is the image of the last case under the reflection in a point, since that case used only (a). Otherwise the ball touches $p$ of type $\tNE$ or $\tN$. If no $\pre e{c,c',p}$ is heavy, $\{c,c',p\}$ wins. Otherwise take $e$ with $\pre e{c,c',p}$ heavy. Then $e\in D_1$, so $\sigma(e)\ge\sigma(z)+r\ge\sigma(p)$ and $e\in P_1(p)$. By Lemma~\ref{lem:K} $p$ is not of type $\tNE$, so it is of type $\tN$, and $e$ is in its east cone and not in its north cone. Also $\delta(e)<\delta(c')$ and $\pre e{p,c'}$ is heavy. By Lemma~\ref{lem:partner} the pair $\{p,c'\}$ is tame, and Lemma~\ref{lem:pairs} finishes the proof.
+\end{proof}
+
+\subsection{Moving a ball}
+
+Let $(z,r)$ be a free ball. We use three moves with a parameter $\tau\ge0$ that increases from $0$.
+\begin{itemize}
+\item \textsc{Left}: centre $z-(\tau,0)$, radius $r+\tau$.
+\item \textsc{Down}: centre $z-(0,\tau)$, radius $r+\tau$.
+\item \textsc{Diagonal}: centre $z-(\tau,\tau)$, radius $r$.
+\end{itemize}
+We increase $\tau$ as long as the open ball contains no candidate. If this is possible for every $\tau$, the move is \emph{never blocked}. Otherwise there is a last such $\tau$, and some candidate lies in the open balls of values that exceed the last one by arbitrarily little. This candidate is touched at the last $\tau$. We choose one such candidate and call it the \emph{blocker}. Figure~\ref{fig:move} shows an example. In the following, $z$ is the current centre. The statements hold because for a fixed point $l$ the numbers $|l_x-z_x|$ and $|l_y-z_y|$ change along the move at the rate $\pm1$ or $0$.
+
+\begin{itemize}
+\item[(M1)] In \textsc{Left}, touched candidates with $x\ge z_x$ stay touched, and a blocker $l$ has $l_x<z_x$. In \textsc{Down}, touched candidates with $y\ge z_y$ stay touched, and a blocker has $l_y<z_y$.
+\item[(M2)] In \textsc{Diagonal}, a touched candidate $p$ with $p_x<z_x$ and $p_y\ge z_y$ stays touched until $z_x=p_x$, and one with $p_x\ge z_x$ and $p_y<z_y$ stays touched until $z_y=p_y$. A blocker has $l_x<z_x$ and $l_y<z_y$.
+\item[(M3)] The balls of \textsc{Left} fill the quarter-plane $\{\sigma<\sigma(z)+r,\ \delta<\delta(z)+r\}$, where $(z,r)$ is the ball at the start, and those of \textsc{Down} fill $\{\sigma<\sigma(z)+r,\ \delta>\delta(z)-r\}$. So if \textsc{Left} is never blocked, every candidate is on side $1$ or $4$ of the ball at the start. If \textsc{Down} is never blocked, every candidate is on side $1$ or $2$.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.56]
+\fill[black!12] (0,0) rectangle (4,3);
+\draw (0,0) rectangle (4,3);
+\node at (3.5,2.5) {$B$};
+\draw[dashed] (2,6)--(6,2)--(2,-2)--(-2,2)--cycle;
+\draw[thick] (2,6)--(7.75,0.25)--(2,-5.5)--(-3.75,0.25)--cycle;
+\fill (2,2) circle (2.2pt);
+\draw[black!60] (1.85,2.05)--(-3.9,3.6);
+\node[left] at (-3.8,3.7) {\footnotesize start $(2,2)$};
+\fill (2,0.25) circle (2.2pt);
+\draw[black!60] (1.85,0.2)--(-4.9,-1.9);
+\node[left] at (-4.8,-2.0) {\footnotesize end $(2,\frac14)$};
+\draw[->] (2,1.8)--(2,0.45);
+\fill (3,5) circle (3pt) node[above right] {\footnotesize $c=(3,5)$, type $\tN$};
+\fill (6.5,-1) circle (3pt) node[below right] {\footnotesize blocker $l=(\frac{13}2,-1)$, type $\tSE$};
+\end{tikzpicture}
+\caption{The move \textsc{Down}. The box is $B=[0,4]\times[0,3]$. The ball with centre $(2,2)$ and radius $4$ (dashed) touches $c$. It moves down and grows, and keeps touching $c$, until at centre $(2,\frac14)$ and radius $\frac{23}4$ (thick) it also touches the blocker $l$. The types of $c$ and $l$ together cover the sides $1$, $2$ and $4$.}\label{fig:move}
+\end{figure}
+
+\begin{lemma}\label{lem:descent}
+Let a free ball $(z,r)$ with $z_x\le a_2$ and $z_y\le b_2$ touch $p$ of type $\tN$ or $\tNW$ and $q$ of type $\tSE$ or $\tE$, where the types are not $\tNW$ and $\tSE$ together. Then some $T\subseteq C$ with $|T|\le3$ wins. The same holds for the images of this statement.
+\end{lemma}
+
+\begin{proof}
+As $C$ is finite, we may choose the ball, $p$ and $q$ among all that satisfy the hypotheses such that $p_x+q_y$ is least. The types of $p$ and $q$ together cover the sides $1$, $2$ and $4$. We have $p_y>b_2\ge z_y$ and $q_x>a_2\ge z_x$. The inequalities $p_x\ge z_x$ and $q_y\ge z_y$ cannot both hold, since they would give $\sigma(p)=\sigma(z)+r=\sigma(q)$, against general position.
+
+Suppose first that $p_x<z_x$ and $q_y<z_y$. We move \textsc{Diagonal} until the ball is blocked or $z_x=p_x$ or $z_y=q_y$. By (M2) $p$ and $q$ stay touched. A blocker $l$ has $l_x<a_2$ and $l_y<b_2$, so it is of type $\tSW$, $\tS$ or $\tW$ and covers side $3$. Then Lemma~\ref{lem:cover} applies to $\{p,q,l\}$. If there is no blocker, the last ball satisfies the hypotheses with the same $p$ and $q$. So we may assume that $p_x\ge z_x$ or $q_y\ge z_y$, and by the exchange of $x$ and $y$, which exchanges the roles of $p$ and $q$ and keeps the hypotheses and $p_x+q_y$, that $p_x\ge z_x$ and $q_y<z_y$.
+
+We move \textsc{Left}; $p$ and $q$ stay touched by (M1). If the move is never blocked, all candidates are on the sides $1$ and $4$, so $\{p,q\}$ is tame by \eqref{eq:tame}, and Lemma~\ref{lem:pairs} applies. Let $l$ be a blocker, so $l_x<z_x\le a_2$. If $l$ is of type $\tSW$, $\tS$ or $\tW$, Lemma~\ref{lem:cover} applies to $\{p,q,l\}$. If $l$ is of type $\tNW$ and $q$ of type $\tSE$, then $p$ is of type $\tN$ and still touched, and Lemma~\ref{lem:opposite} applies to $l$ and $q$, with (b) by $p$. Otherwise $l$ is of type $\tN$ or $\tNW$, and the last ball, $l$ and $q$ satisfy the hypotheses of the lemma. But $l_x<z_x\le p_x$, against the choice of $p$ and $q$.
+\end{proof}
+
+\begin{lemma}\label{lem:fall}
+Let a free ball with centre $z\in B$ touch all members of $T_0$, where $T_0=\{c\}$ with $c$ of type $\tN$, or $T_0=\{c,c'\}$ with $c$ of type $\tNE$ and $c'$ of type $\tNW$. Then some $T\subseteq C$ with $|T|\le3$ wins. The same holds for the images of this statement.
+\end{lemma}
+
+\begin{proof}
+Move \textsc{Down}. The members of $T_0$ have $y>b_2\ge z_y$, so they stay touched. If the move is never blocked, all candidates are on the sides $1$ and $2$, which are covered by $T_0$. So $T_0$ is tame by \eqref{eq:tame}, and Lemma~\ref{lem:pairs} applies. Let $l$ be a blocker. Then $l_y<z_y\le b_2$ and still $a_1\le z_x\le a_2$. So $l$ is of type $\tS$, $\tSE$, $\tE$, $\tSW$ or $\tW$.
+
+If $l$ is of type $\tS$, then $T_0\cup\{l\}$ covers the four sides, and Lemma~\ref{lem:cover} applies. If $l$ is of type $\tSE$ and $T_0=\{c,c'\}$, Lemma~\ref{lem:opposite} applies to $c'$ and $l$, with (b) by $c$. If $l$ is of type $\tSE$ and $T_0=\{c\}$, Lemma~\ref{lem:descent} applies with $p=c$ and $q=l$. If $l$ is of type $\tE$, Lemma~\ref{lem:descent} applies with $q=l$ and $p=c$ or $p=c'$, respectively. The types $\tSW$ and $\tW$ are the mirror images of $\tSE$ and $\tE$.
+\end{proof}
+
+\begin{lemma}\label{lem:corner}
+If a candidate $c$ of type $\tNE$ is nearest to the point $(a_1,b_1)$, then some $T\subseteq C$ with $|T|\le3$ wins.
+\end{lemma}
+
+\begin{proof}
+We first show the following.
+
+($*$) \emph{If a free ball $(z,r)$ with $z_x\le a_1$ and $z_y\le b_1$ touches $c$ of type $\tNE$ and $c'$ of type $\tSW$, then some $T\subseteq C$ with $|T|\le3$ wins.}
+
+Let $D$ be the set of the candidates $d$ with $\pre d{c,c'}$ heavy. The beginning of the proof of Lemma~\ref{lem:opposite}, up to and including the case that both parts are nonempty, uses neither (a) nor (b). Its image under $y\mapsto-y$ shows that every $d\in D$ has $\sigma(c')<\sigma(d)<\sigma(c)$ and is on side $2$ or on side $4$, and that some set of at most two candidates wins if $D$ is empty or has members on both sides. So let $D$ be nonempty with all its members on one side, by the exchange of $x$ and $y$ on side $2$.
+
+We claim that every $d\in D$ is of type $\tNW$. Translate so that $z=0$, and write $c=(\alpha,\beta)$. Then $\alpha,\beta>0$ and $\alpha+\beta=r$. From $\delta(d)\le-r$ and $|\sigma(d)|<r$ we get $d_x<0$. Let $m=(-\alpha,\beta)$, so $\delta(d)\le-r=\delta(m)$. If $\sigma(d)\le\sigma(m)$, then $d$ is in the west cone of $m$, and by Lemma~\ref{lem:cone} no $v$ with $v_x\ge0$ is nearer to $d$ than to $m$. Such a $v$ is at least as near to $c$ as to $m$. So $\pre dc\subseteq\{x<z_x\}\subseteq\{x<a_1\}$ is not heavy, a contradiction. Hence $\sigma(d)>\sigma(m)$, and $2d_y=\sigma(d)-\delta(d)>\sigma(m)-\delta(m)=2\beta$. So in the original coordinates $d_x<z_x\le a_1$ and $d_y>c_y>b_2$, which proves the claim.
+
+Let $t\in D$ have the largest $\delta$. A heavy $\pre d{c,c',t}$ would have $d\in D$ and $\delta(d)\le\delta(t)$, so $d\in P_2(t)$, which contradicts Lemma~\ref{lem:K}(a) for $t$. So $\{c,c',t\}$ wins. This proves ($*$).
+
+Now start with the free ball with centre $(a_1,b_1)$ that touches $c$. If neither \textsc{Left} nor \textsc{Down} is ever blocked, every candidate is on side $1$ or $4$ and also on side $1$ or $2$ of this ball. No candidate is on both sides $2$ and $4$, so all are on side $1$, and $\{c\}$ wins by Lemma~\ref{lem:K}(a). So by the exchange of $x$ and $y$ we may assume that \textsc{Left} is blocked. Move \textsc{Left}. As $c_x>a_2\geq z_x$ and $c_y>b_2\ge z_y$, the candidate $c$ stays touched in this move and in the next one. Let $l$ be the blocker. Then $l_x<z_x\le a_1$. If $l$ is of type $\tSW$, we use ($*$). Otherwise $l$ is of type $\tW$ or $\tNW$, and $l_y>b_1=z_y$. Move \textsc{Down}; $c$ and $l$ stay touched. If this move is never blocked, all candidates are on the sides $1$ and $2$, so $\{c,l\}$ is tame by \eqref{eq:tame}, and Lemma~\ref{lem:pairs} applies. A blocker $u$ has $u_y<z_y\le b_1$. If $u$ is of type $\tSW$, we use ($*$) for $c$ and $u$. If $u$ is of type $\tS$, or $u$ is of type $\tSE$ and $l$ of type $\tW$, then $c$, $l$ and $u$ cover the four sides, and Lemma~\ref{lem:cover} applies. If $u$ is of type $\tSE$ and $l$ of type $\tNW$, Lemma~\ref{lem:opposite} applies to $l$ and $u$, with (b) by $c$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}(i)]
+By Lemma~\ref{lem:inbox} we may assume that no candidate is in $B$. Take any point $z\in B$ and a candidate $c$ nearest to $z$, at distance $r>0$. The ball $(z,r)$ is free and touches $c$. If $c$ is of strip type, we use Lemma~\ref{lem:fall}. Otherwise, by symmetry, let $c$ be of type $\tNE$. Move \textsc{Down} until $z_y=b_1$, and then \textsc{Left} until $z_x=a_1$. The centre stays in $B$, and $c$ stays touched because $c_x>a_2\ge z_x$ and $c_y>b_2\ge z_y$.
+
+Suppose that a candidate $l$ blocks on the way. Then $l_y<z_y\le b_2$ or $l_x<z_x\le a_2$, so $l$ is not of type $\tNE$. If $l$ is of strip type, we use Lemma~\ref{lem:fall} for $\{l\}$. If $l$ is of type $\tNW$ or $\tSE$, we use Lemma~\ref{lem:fall} for $\{c,l\}$. If $l$ is of type $\tSW$, we use the image of Lemma~\ref{lem:opposite} for $c$ and $l$; both (a) and the first alternative of (b) hold because $z\in B$. If nothing blocks, $c$ is nearest to $(a_1,b_1)$, and we use Lemma~\ref{lem:corner}.
+
+This proves the theorem for the city-block distance. The isometry $(x,y)\mapsto(x+y,x-y)$ gives it for the maximum norm.
+\end{proof}
+
+For a fixed set of candidates the bound $1/2$ can be replaced by a smaller constant.
+
+\begin{corollary}\label{cor:vC}
+For every finite nonempty set $C$ in the plane with the city-block distance or the maximum norm there is a constant $v(C)<1/2$ such that for every probability measure $\mu$ of finite support some $T\subseteq C$ with $|T|\le3$ has $\capt(d;T)\le v(C)$ for every $d\in C$.
+\end{corollary}
+
+\begin{proof}
+There are finitely many sets $\pre dc$ with $c,d\in C$. They divide the plane into finitely many classes of points that lie in the same ones of these sets. All captures depend only on the measures of the classes. So we may choose one point in each class, and $\mu$ ranges over a compact simplex. The function $\mu\mapsto\min_{|T|\le3}\max_{d\in C}\capt(d;T)$ is continuous on it. By Theorem~\ref{thm:A}(i) all its values are below $1/2$, so its maximum is.
+\end{proof}
+
+\section{Elections that need three candidates}\label{sec:even}
+
+\subsection{All even numbers of voters from six on}
+
+Consider the seven candidates
+\begin{equation}\label{eq:cand}
+\begin{gathered}
+c_0=(0,77),\quad c_1=(31,118),\quad c_2=(54,22),\quad c_3=(99,88),\\
+c_4=(40,21),\quad c_5=(118,78),\quad c_6=(80,4)
+\end{gathered}
+\end{equation}
+and the eight positions of Table~\ref{tab:pos}. An election is given by the numbers of voters at the positions $A,\dots,H$. The table lists three of them, $W_6$, $W_8$ and $W_{10}$, with $6$, $8$ and $10$ voters. Figure~\ref{fig:seven} shows the points. By $aW_6+W_8$ we mean the election that has at each position $a$ times the number of voters of $W_6$ plus that of $W_8$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{c|cccccccc}
+ & $A$ & $B$ & $C$ & $D$ & $E$ & $F$ & $G$ & $H$\\
+\hline
+position & $(119,24)$ & $(59,0)$ & $(60,63)$ & $(78,80)$ & $(78,148)$ & $(33,61)$ & $(61,70)$ & $(48,77)$\\
+$W_6$ & 0 & 1 & 1 & 1 & 1 & 1 & 0 & 1\\
+$W_8$ & 1 & 1 & 0 & 1 & 1 & 2 & 1 & 1\\
+$W_{10}$ & 1 & 1 & 1 & 2 & 1 & 2 & 0 & 2\\
+\hline
+ranking & 5624301 & 6243051 & 2435061 & 3560214 & 1356024 & 4012356 & 2350416 & 0123456
+\end{tabular}
+\caption{The eight positions, the three elections and the ranking of the candidates at each position, nearest first (5624301 stands for $c_5,c_6,c_2,c_4,c_3,c_0,c_1$).}\label{tab:pos}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.045cm,y=0.045cm]
+\draw[->,black!50] (-8,0)--(135,0);
+\draw[->,black!50] (0,-8)--(0,155);
+\foreach \x in {50,100} \draw[black!50] (\x,1.5)--(\x,-1.5) node[below,black] {\scriptsize \x};
+\foreach \y in {50,100,150} \draw[black!50] (1.5,\y)--(-1.5,\y) node[left,black] {\scriptsize \y};
+\fill[black!25] (59,63) rectangle (60,77);
+\draw[black!70] (59,63) rectangle (60,77);
+\foreach \x/\y/\n/\p in {0/77/0/left,31/118/1/above,54/22/2/right,99/88/3/right,40/21/4/left,118/78/5/right,80/4/6/right}
+ {\draw[thick,fill=white] (\x-1.8,\y-1.8) rectangle (\x+1.8,\y+1.8); \node[\p=2pt] at (\x,\y) {\footnotesize $c_{\n}$};}
+\foreach \x/\y/\n/\p in {119/24/A/right,59/0/B/above right,60/63/C/below,78/80/D/above,78/148/E/right,33/61/F/left,61/70/G/right,48/77/H/above}
+ {\fill (\x,\y) circle (2pt); \node[\p] at (\x,\y) {\footnotesize $\n$};}
+\end{tikzpicture}
+\caption{The seven candidates (squares) and the eight positions of voters (dots) of \eqref{eq:cand} and Table~\ref{tab:pos}. The narrow box is the median box $[59,60]\times[63,77]$ of $W_6$.}\label{fig:seven}
+\end{figure}
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{clc@{\quad}clc@{\quad}clc}
+$T$ & $f(T)$ and positions & weights & $T$ & $f(T)$ and positions & weights & $T$ & $f(T)$ and positions & weights\\
+\hline
+$01$ & $c_3$: $ABCDG$ & 3, 4, 5 & $13$ & $c_4$: $ABCF$ & 3, 4, 5 & $26$ & $c_1$: $EFH$ & 3, 4, 5\\
+$02$ & $c_6$: $ABDE$ & 3, 4, 5 & $14$ & $c_2$: $ABCDG$ & 3, 4, 5 & $34$ & $c_2$: $ABCGH$ & 3, 4, 5\\
+$03$ & $c_4$: $ABCF$ & 3, 4, 5 & $15$ & $c_0$: $BFH$ & 3, 4, 5 & $35$ & $c_1$: $EFH$ & 3, 4, 5\\
+$04$ & $c_6$: $ABDE$ & 3, 4, 5 & $16$ & $c_0$: $CFGH$ & 3, 4, 5 & $36$ & $c_1$: $EFH$ & 3, 4, 5\\
+$05$ & $c_3$: $BCDEG$ & 4, 4, 5 & $23$ & $c_1$: $EFH$ & 3, 4, 5 & $45$ & $c_3$: $DEGH$ & 3, 4, 5\\
+$06$ & $c_5$: $ACDEG$ & 3, 4, 5 & $24$ & $c_6$: $ABDE$ & 3, 4, 5 & $46$ & $c_3$: $DEGH$ & 3, 4, 5\\
+$12$ & $c_0$: $DFH$ & 3, 4, 6 & $25$ & $c_1$: $EFH$ & 3, 4, 5 & $56$ & $c_1$: $EFH$ & 3, 4, 5
+\end{tabular}
+\caption{For each pair $T=\{c_i,c_j\}$, written $ij$, a challenger $f(T)$, the positions that are nearer to $f(T)$ than to both members of $T$, and their numbers of voters in $W_6$, $W_8$ and $W_{10}$.}\label{tab:chal}
+\end{table}
+
+\begin{theorem}\label{thm:even}
+Each of the elections $aW_6$ with $a\ge1$, $aW_6+W_8$ with $a\ge0$ and $aW_6+W_{10}$ with $a\ge 0$ has strict preferences and Condorcet dimension exactly $3$. They have $6a$, $6a+8$ and $6a+10$ voters, so every even $n\ge6$ occurs. The set $\{c_0,c_2,c_3\}$ is a Condorcet winning set in all of them. If each voter is moved by less than $1/2$ in city-block distance, no ranking changes, so the voters can be made distinct.
+\end{theorem}
+
+\begin{proof}
+The rankings in Table~\ref{tab:pos} follow from the coordinates, and so does Table~\ref{tab:chal}. All distances are integers, and at each position the distances to the seven candidates are different.
+
+For every pair $T$ the challenger $f(T)$ is the same in the three elections. It is preferred to both members of $T$ by at least $3$ of the $6$ voters of $W_6$, $4$ of the $8$ of $W_8$ and $5$ of the $10$ of $W_{10}$. These numbers add up, so $f(T)$ is preferred by at least half of the voters in each of the elections. So no pair is a Condorcet winning set. A single candidate is contained in a pair, so it is not one either.
+
+The positions that are nearer to $c_1$, $c_4$, $c_5$, $c_6$ than to all of $c_0$, $c_2$, $c_3$ are $E$; $F$; $A$; and $A$, $B$. Their numbers of voters are $1,1,0,1$ in $W_6$, $1,2,1,2$ in $W_8$ and $1,2,1,2$ in $W_{10}$. So in $aW_6$, $aW_6+W_8$ and $aW_6+W_{10}$ every candidate is preferred to all of $c_0$, $c_2$, $c_3$ by at most $a$, $a+2$ and $a+2$ voters. This is below half of the number of voters, which is $3a$, $3a+4$ and $3a+5$. So $\{c_0,c_2,c_3\}$ is a Condorcet winning set.
+
+A move by less than $1/2$ changes each distance by less than $1/2$, so differences of at least $1$ between two distances keep their sign. Different positions are at distance at least $8$, so the copies of all positions can be moved to different points.
+\end{proof}
+
+Theorem~\ref{thm:A}(ii) follows. For the maximum norm we take the images of all points under $(x,y)\mapsto(x+y,x-y)$.
+
+\subsection{Six voters and six candidates}
+
+With six voters even six candidates are enough, as in Geist's example for arbitrary rankings.
+
+\begin{example}\label{ex:six}
+Take the voters and candidates
+\[
+\begin{array}{lll}
+v_1=(3014,5274), & v_2=(5646,7762), & v_3=(3409,4072),\\
+v_4=(2535,4656), & v_5=(6298,4235), & v_6=(10170,-203),\\[2pt]
+c_1=(3400,8800), & c_2=(2400,8600), & c_3=(1100,2000),\\
+c_4=(7500,5500), & c_5=(8300,7300), & c_6=(2900,100),
+\end{array}
+\]
+shown in Figure~\ref{fig:two}(a). All preferences are strict, and two distances from a voter to candidates differ by at least $12$. For each of the $15$ pairs $T$ the largest capture is exactly $1/2$, that is, three of the six voters. The following list gives for each pair $ij$ a challenger and the three voters.
+\[
+\begin{array}{lllll}
+12\to c_3{:}\,356 & 13\to c_5{:}\,256 & 14\to c_6{:}\,346 & 15\to c_6{:}\,346 & 16\to c_3{:}\,345\\
+23\to c_5{:}\,256 & 24\to c_1{:}\,123 & 25\to c_4{:}\,356 & 26\to c_1{:}\,125 & 34\to c_2{:}\,124\\
+35\to c_4{:}\,156 & 36\to c_2{:}\,124 & 45\to c_1{:}\,134 & 46\to c_2{:}\,124 & 56\to c_3{:}\,134
+\end{array}
+\]
+So no pair wins, and by Theorem~\ref{thm:A}(i) the Condorcet dimension is exactly $3$. If every voter is repeated $k$ times, all captures stay the same, so the same holds for every $n=6k$. The copies can be made distinct, since moves of length less than $6$ keep all preferences.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{scope}[x=0.55cm,y=0.55cm]
+\draw[->,black!50] (-0.4,0)--(11.2,0);
+\draw[->,black!50] (0,-0.8)--(0,9.8);
+\foreach \x in {5} \draw[black!50] (\x,0.15)--(\x,-0.15) node[below,black] {\scriptsize \x};
+\foreach \y in {5} \draw[black!50] (0.15,\y)--(-0.15,\y) node[left,black] {\scriptsize \y};
+\foreach \x/\y/\n/\p in {3.4/8.8/1/right,2.4/8.6/2/left,1.1/2.0/3/left,7.5/5.5/4/right,8.3/7.3/5/right,2.9/0.1/6/above}
+ {\draw[thick,fill=white] (\x-0.17,\y-0.17) rectangle (\x+0.17,\y+0.17); \node[\p=2pt] at (\x,\y) {\footnotesize $c_{\n}$};}
+\foreach \x/\y/\n/\p in {3.014/5.274/1/above,5.646/7.762/2/right,3.409/4.072/3/right,2.535/4.656/4/left,6.298/4.235/5/right,10.170/-0.203/6/below}
+ {\fill (\x,\y) circle (2pt); \node[\p] at (\x,\y) {\footnotesize $v_{\n}$};}
+\node at (5.4,-2.6) {(a)};
+\end{scope}
+\begin{scope}[shift={(10.6,4.2)},x=0.048cm,y=0.048cm]
+\draw[->,black!50] (-58,0)--(72,0);
+\draw[->,black!50] (0,-112)--(0,64);
+\foreach \x/\p in {-50/above,50/below} \draw[black!50] (\x,1.5)--(\x,-1.5) (\x,0) node[\p,black] {\scriptsize $\x$};
+\foreach \y in {-100,-50,50} \draw[black!50] (1.5,\y)--(-1.5,\y) node[left,black] {\scriptsize $\y$};
+\foreach \x/\y/\n/\p in {9.952/-105.998/1/right,47.943/47.054/2/above,-17.954/26.989/3/above,62.995/24.017/4/above,-42.963/18.038/5/below,59.940/17.029/6/below,-38.003/25.974/7/above,-50.968/-7.958/8/below}
+ {\draw[thick,fill=white] (\x-1.9,\y-1.9) rectangle (\x+1.9,\y+1.9); \node[\p=2pt] at (\x,\y) {\footnotesize $c_{\n}$};}
+\foreach \x/\y/\n/\p in {-30.043/-37.988/1/below,15.048/39.042/2/right,52.037/-34.052/3/below,53.972/-28.045/4/right,29.003/-27.963/5/above,13.997/2.000/6/above right,25.023/55.988/7/above,11.040/-5.034/8/below}
+ {\fill (\x,\y) circle (2pt); \node[\p] at (\x,\y) {\footnotesize $v_{\n}$};}
+\draw[thick] (15.048,-27.963) circle (2.6pt); \fill (15.048,-27.963) circle (1pt); \node[below] at (15.048,-28.5) {\footnotesize $o$};
+\end{scope}
+\node at (10.9,-1.43) {(b)};
+\end{tikzpicture}
+\caption{(a) The election of Example~\ref{ex:six}. (b) The election of Proposition~\ref{prop:sharp}: each of $v_1,\dots,v_8$ stands for $k$ voters, $o$ for one. Coordinates are in thousands; squares are candidates and dots voters.}\label{fig:two}
+\end{figure}
+
+\section{At most five voters}\label{sec:few}
+
+In this section there is no geometry. Finitely many voters rank strictly a finite set $C$ of candidates.
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}(i)]
+Call the voters $z,1,2,3$. A \emph{top segment} of a voter is a set of candidates that contains with a candidate all candidates that the voter prefers to it. It may be empty. We consider pairwise disjoint top segments $P_z,P_1,P_2,P_3$ of the four voters such that for $i=1,2,3$ we have $P_i\ne C$ and the candidate $n_i$ that $i$ likes best outside $P_i$ lies in $P_z$. Such segments exist: take $P_z=C$ and $P_1=P_2=P_3=\emptyset$. Choose them such that $|P_z|$ is least.
+
+Say that a set $T$ of candidates \emph{hits} $i\in\{1,2,3\}$ if $T$ meets $P_i\cup\{n_i\}$, and that it hits $z$ if it meets $P_z$. If $T$ hits a voter, then every candidate that this voter prefers to all of $T$ lies in the segment of this voter. For $z$ this is clear. For $i$ the set $P_i\cup\{n_i\}$ is a top segment again; it has a member $t$ of $T$, and whatever $i$ prefers to $t$ lies in it and is not its last element $n_i$. As the segments are disjoint, for a set $T$ that hits all four voters no candidate is preferred to all of $T$ by two voters. So we look for at most two candidates that hit all four voters. If one candidate does it, we add any other. Each $n_i$ hits both $i$ and $z$.
+
+If two of the $n_i$ are equal, say $n_1=n_2$, then $n_1$ and $n_3$ hit all four voters. Otherwise let, by symmetry, $n_3$ be the one that $z$ likes least. Let $P_z'$ be the set of all candidates that $z$ prefers to $n_3$. This is a top segment of $z$, smaller than $P_z$, and it contains $n_1$ and $n_2$. Voter $3$ likes $n_1$ less than $n_3$, since $n_1$ lies in $P_z$ and so not in $P_3$. So among the candidates in $P_z'\cup P_1\cup P_2$ that voter $3$ likes less than $n_3$ there is one, $e$, that voter $3$ likes best. Let $P_3'$ be the set of all candidates that voter $3$ prefers to $e$. Its members are those of $P_3$, the candidate $n_3$, and candidates between $n_3$ and $e$ in the ranking of voter $3$. The last ones are not in $P_z'\cup P_1\cup P_2$ by the choice of $e$, and $n_3$ is not, since it lies in $P_z$ and not in $P_z'$. So the top segments $P_z',P_1,P_2,P_3'$ are pairwise disjoint, and $e$ is the candidate that voter $3$ likes best outside $P_3'$.
+
+If $e$ lies in $P_z'$, then $P_z',P_1,P_2,P_3'$ are segments as above with $|P_z'|<|P_z|$, against the choice. So $e$ lies in $P_1$ or $P_2$. With respect to the new segments $e$ hits voter $3$ and the voter in whose segment it lies. If this is voter $1$, then $n_2$ hits voter $2$ and $z$, so $e$ and $n_2$ hit all four voters. If it is voter $2$, then $e$ and $n_1$ do.
+\end{proof}
+
+Another proof of part (i) uses fractional stable matchings, which exist by a theorem of Aharoni and Fleiner \cite{AF}: the edges of the matching system are pairs of voters together with a candidate.
+
+\begin{proof}[Proof of the rest of Theorem~\ref{thm:B}]
+Let $1\le n\le5$. If $|C|=1$, the dimension is $1$. Let $|C|\ge2$. We find a pair $T$ such that for every candidate $d$ fewer than $n/2$ voters prefer $d$ to both members of $T$. For $n\le3$ let $T$ contain the first choices of two voters (of the only voter if $n=1$), and any further candidate if this is only one. These voters prefer nothing to both members, so at most $\max(n-2,0)<n/2$ voters prefer $d$ to both. For $n=4$ part (i) gives at most $1<2$ voters. For $n=5$ take $T$ from part (i) for four of the voters. Then at most $1+1=2<5/2$ voters prefer $d$ to both members. This proves (ii).
+
+For $n=6$ the election $W_6$ of Theorem~\ref{thm:even} has Condorcet dimension $3$, in the plane with the city-block distance and, by its image, with the maximum norm. For even $n>6$ we use the other elections of that theorem.
+\end{proof}
+
+\section{Pairs: the constant \texorpdfstring{$5/8$}{5/8}}\label{sec:pairs}
+
+\subsection{The upper bound}
+
+Let $\mu$, $p$, $C$ and $c$ be as in Theorem~\ref{thm:C}(i). Translate so that $p=0$ and reflect in the axes so that $c=(\alpha,\beta)$ with $\alpha,\beta\ge0$. Put $s=\alpha+\beta=\nrm c$ and $w=\alpha-\beta$. Then $\sigma(c)=s$, $\delta(c)=w$ and $|w|\le s$, and every candidate has norm at least $s$. The four open half-planes $x<0$, $x>0$, $y<0$, $y>0$ have measure at most $1/2$. Let $Q_1$ ($x,y\ge0$), $Q_2$ ($x\le0\le y$), $Q_3$ ($x,y\le0$) and $Q_4$ ($y\le0\le x$) be the closed quadrants. The exchange of $x$ and $y$ changes the signs of $\delta$ and $w$, and keeps $\sigma$, $s$ and all assumptions. In this section we call it \emph{the reflection}. We collect six facts.
+
+\emph{Fact 1. If $d$ has norm at least $s$ and lies in a closed quadrant, then no $v$ in the opposite closed quadrant is nearer to $d$ than to $c$.} Coordinates of $v$ and $d$ have opposite signs or vanish, so $\nrm{v-d}=\nrm v+\nrm d\ge\nrm v+\nrm c\ge\nrm{v-c}$.
+
+\emph{Fact 2. If $e$ and $d$ lie in one closed quadrant and $\nrm d\ge\nrm e$, then $\mu\pre de\le1/2$. If $e_x,e_y\ge0$, it is enough that $\sigma(d)\ge\sigma(e)$, wherever $d$ lies.} By reflections in the axes the first statement follows from the second. By \eqref{eq:halfplanes} $d$ is in the north or the east cone of $e$. By Lemma~\ref{lem:cone} $\pre de$ lies in $\{x>e_x\}\subseteq\{x>0\}$ or in $\{y>e_y\}\subseteq\{y>0\}$.
+
+\emph{Fact 3. Let $d$ have norm at least $s$ and $\mu\pre dc>1/2$. Then $d$ lies in one of the arms}
+\[
+A_2=\{\delta\le-s,\ -w<\sigma<s\},\qquad A_3=\{\sigma\le-s,\ |\delta|<s\},\qquad A_4=\{\delta\ge s,\ w<\sigma<s\}.
+\]
+\emph{Every point of an arm has norm at least $s$. The arms $A_2$, $A_3$, $A_4$ lie in the open quadrants $x<0<y$; $x,y<0$; and $y<0<x$. On $A_2$ and $A_4$ we have $|\sigma|<s$.} (See Figure~\ref{fig:arms}. For $s=0$ the arms are empty.)
+
+To see this, note first that $\sigma(d)<s$ by Fact~2. Let $m=(-\alpha,\beta)$, so $\sigma(m)=-w$ and $\delta(m)=-s$. Suppose that $\sigma(d)\le-w$ and $\delta(d)\le-s$. Then $d$ is in the west cone of $m$, and by Lemma~\ref{lem:cone} no $v$ with $v_x\ge0$ is nearer to $d$ than to $m$. Such a $v$ is at least as near to $c$ as to $m$. Hence $\pre dc\subseteq\{x<0\}$, a contradiction. By the reflection $\sigma(d)\le w$ and $\delta(d)\ge s$ is impossible too. So if $\delta(d)\le-s$, then $d\in A_2$; if $\delta(d)\ge s$, then $d\in A_4$; and if $|\delta(d)|<s$, then $|\sigma(d)|=\nrm d\ge s$, so $\sigma(d)\le-s$ and $d\in A_3$. As to the quadrants, on $A_4$ we have $2x=\sigma+\delta>w+s=2\alpha\ge0$ and $2y=\sigma-\delta<0$; $A_2$ is the reflection; on $A_3$ both $\sigma+\delta$ and $\sigma-\delta$ are negative. The bound $|\sigma|<s$ follows from $|w|\le s$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.42]
+\begin{scope}
+\clip (-7,-7) rectangle (7,5.8);
+\fill[black!18] (-3,1)--(0,4)--(-6,10)--(-9,7)--cycle;
+\fill[black!18] (3,-1)--(4,0)--(12,-8)--(11,-9)--cycle;
+\fill[black!18] (0,-4)--(-4,0)--(-12,-8)--(-8,-12)--cycle;
+\draw (-9,7)--(-3,1)--(0,4)--(-6,10);
+\draw (11,-9)--(3,-1)--(4,0)--(12,-8);
+\draw (-12,-8)--(-4,0)--(0,-4)--(-8,-12);
+\draw[dashed] (4,0)--(0,4)--(-4,0)--(0,-4)--cycle;
+\end{scope}
+\draw[->,black!60] (-7,0)--(7.2,0) node[right,black] {\footnotesize $x$};
+\draw[->,black!60] (0,-7)--(0,6) node[above,black] {\footnotesize $y$};
+\fill (3,1) circle (3pt) node[above right] {\footnotesize $c=(3,1)$};
+\fill (0,0) circle (3pt) node[above left] {\footnotesize $p$};
+\node at (-4.3,4.6) {$A_2$};
+\node at (-4.2,-4.2) {$A_3$};
+\node at (5.7,-3.0) {$A_4$};
+\end{tikzpicture}
+\caption{The arms of Fact 3 for $c=(3,1)$, so $s=4$ and $w=2$. No candidate lies inside the dashed ball. Only candidates in the arms can win more than half of the voters from $c$.}\label{fig:arms}
+\end{figure}
+
+\emph{Fact 4. If $e\in A_2$, $d\in A_4$ and $v$ is nearer to $e$ and to $d$ than to $c$, then $|\delta(v)|<-\sigma(v)$, so $v$ lies in the open quadrant $x<0$, $y<0$.} Let $D=\nrm{v-c}=\max(|\sigma(v)-s|,|\delta(v)-w|)$. Then $D>\nrm{v-e}\ge\delta(v)-\delta(e)\ge\delta(v)+s\ge\delta(v)-w$ and $D>\nrm{v-d}\ge\delta(d)-\delta(v)\ge s-\delta(v)\ge w-\delta(v)$. So $D\ne|\delta(v)-w|$, and $D=|\sigma(v)-s|$. If $\sigma(v)\ge s$, then $\nrm{v-e}\ge\sigma(v)-\sigma(e)>\sigma(v)-s=D$, a contradiction. So $D=s-\sigma(v)$, and $s-\sigma(v)>\delta(v)+s$ and $s-\sigma(v)>s-\delta(v)$ give the claim.
+
+\emph{Fact 5. If $d\in A_4$ and $|\delta(v)|\le-\sigma(v)$, then $\nrm{v-d}=\max(\sigma(d)-\sigma(v),\,\delta(d)-\delta(v))$.} The two other differences are smaller: $\delta(d)-\delta(v)\ge s-\delta(v)\ge s+\sigma(v)>\sigma(v)-\sigma(d)$, since $\sigma(d)>-s$, and $\delta(v)-\delta(d)\le-\sigma(v)-s<\sigma(d)-\sigma(v)$.
+
+\emph{Farthest candidates.} Let $S$ be a finite nonempty set of candidates. Choose members with four \emph{roles}: $b$ and $t$ of least and greatest $\delta$, and $l$ and $r$ of least and greatest $\sigma$. One member may have several roles, and ties are broken arbitrarily. For every $v$ a member with some role is a farthest member of $S$ from $v$. Indeed the largest distance is the maximum of $\sigma(r)-\sigma(v)$, $\sigma(v)-\sigma(l)$, $\delta(t)-\delta(v)$ and $\delta(v)-\delta(b)$, and if it equals, say, the first of these, then $r$ is at least this far from $v$. For a role $i$, held by $x_i$, let $G_i$ be the set of all $v$ that are nearer to $x_i$ than to $c$ and for which $x_i$ is not a farthest member of $S$.
+
+\emph{Fact 6. We have $\capt(x_i;\{c,a\})\le\mu(G_i)$ for every $a\in S$ other than $x_i$,} since a voter $v$ for whom $x_i$ is farthest in $S$ has $\nrm{v-a}\le\nrm{v-x_i}$.
+
+\begin{lemma}\label{lem:count}
+Let $S$ be a finite set of candidates in the arms that meets at least two of the arms. Then some role $i$ has $\mu(G_i)\le5/8$.
+\end{lemma}
+
+\begin{proof}
+We give weights $\lambda_b,\lambda_t,\lambda_l,\lambda_r\ge0$ with sum $4$ and a half-plane $H$, $\{x<0\}$ or $\{y<0\}$, such that $N(v)$, the sum of $\lambda_i$ over the roles $i$ with $v\in G_i$, is at most $3$ for $v\in H$ and at most $2$ for $v\notin H$. Then $\sum_i\lambda_i\mu(G_i)=\int N\,d\mu\le 2+\mu(H)\le5/2$, so some role with $\lambda_i>0$ has $\mu(G_i)\le5/8$.
+
+In Cases 1 to 3 all weights are $1$. Since some role is farthest from $v$, we have $N\le3$ everywhere, and only $N\le2$ outside $H$ is to be shown. Say that role $i$ \emph{counts} at $v$ if $v\in G_i$. The points of the arms have norm at least $s$. So by Facts 1 and 3 no role in $A_3$ counts at a point of $Q_1$, none in $A_4$ at a point of $Q_2$, and none in $A_2$ at a point of $Q_4$. Where a role lies is read off the arms: $\delta\le-s$ on $A_2$, $|\delta|<s$ on $A_3$, $\delta\ge s$ on $A_4$; and $\sigma\le-s$ on $A_3$, $\sigma>-s$ on $A_2$ and $A_4$.
+
+\emph{Case 1: $S$ lies in $A_2\cup A_3$} (the case $A_3\cup A_4$ is its reflection, with $H=\{y<0\}$). Then $b$ and $r$ lie in $A_2$, and $t$ and $l$ in $A_3$. Take $H=\{x<0\}$. A point outside $H$ lies in $Q_1$, where $t$ and $l$ do not count, or in $Q_4$, where $b$ and $r$ do not count.
+
+\emph{Case 2: $S$ meets all three arms.} Then $b$ lies in $A_2$, $t$ in $A_4$, $l$ in $A_3$, and $r$ in $A_2$ or $A_4$, by the reflection in $A_4$. Take $H=\{y<0\}$. A point outside $H$ lies in $Q_2$, where $t$ and $r$ do not count, or in $Q_1$, where $l$ does not count and, by Fact~4, $b$ does not count together with $t$ or with $r$.
+
+\emph{Case 3: $S$ lies in $A_2\cup A_4$, and $l$ and $r$ are in different arms.} Then $b$ lies in $A_2$ and $t$ in $A_4$, so each arm has two roles. Take $H=\{x<0\}$. A point outside $H$ lies in $Q_1$, where by Fact~4 only roles of one arm count, or in $Q_4$, where only the two roles in $A_4$ count.
+
+\emph{Case 4: $S$ lies in $A_2\cup A_4$, and $l$ and $r$ are in the same arm}, by the reflection in $A_4$. Then $b$ lies in $A_2$ and $t$, $l$, $r$ in $A_4$. Take $\lambda_b=2$, $\lambda_t=\lambda_r=1$, $\lambda_l=0$ and $H=\{x<0\}$. Outside $H$: in $Q_1$, by Fact~4, either $b$ alone or only $t$ and $r$ contribute, so $N\le2$; in $Q_4$ only $t$ and $r$ contribute, so $N\le2$. In $H$: if $y\ge0$, then $v$ is in $Q_2$ and only $b$ contributes, so $N\le2$. If $x<0$ and $y<0$, then $|\delta(v)|<-\sigma(v)$, and Fact~5 for $l$, with $\sigma(l)\le\sigma(r)$ and $\delta(l)\le\delta(t)$, gives $\nrm{v-l}=\max(\sigma(l)-\sigma(v),\delta(l)-\delta(v))\le\max(\nrm{v-r},\nrm{v-t})$. So one of $b$, $t$, $r$ is a farthest member and does not count, and $N\le4-1=3$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}(i)]
+Let $D$ be the set of the candidates $d$ with $\mu\pre dc>1/2$. By Fact~3 it lies in the arms. If $D$ is empty, take $T=\{c\}$. Otherwise start with $S=D$. While $S$ meets at least two arms, remove from $S$ a member $x_i$ given by Lemma~\ref{lem:count}. At least one member stays, and by Fact~6 $\capt(x_i;\{c,a\})\le5/8$ for every $a$ that is left. The process ends with a nonempty $S$ inside one arm, so inside one quadrant. Let $a$ be a member of least norm of this last $S$ and $T=\{c,a\}$. If $d\notin D$, then $\capt(d;T)\le\mu\pre dc\le1/2$. If $d$ is in the last $S$, then $\capt(d;T)\le\mu\pre da\le1/2$ by Fact~2. If $d$ was removed, then $a$ was left in $S$ at that moment, so $\capt(d;T)\le5/8$. The maximum norm follows by the isometry $(x,y)\mapsto(x+y,x-y)$.
+\end{proof}
+
+\subsection{The bound is sharp for pairs with a nearest candidate}
+
+\begin{proposition}\label{prop:sharp}
+Let $k\ge1$. Take $k$ voters at each of the points
+\[
+\begin{array}{ll}
+v_1=(-30043,-37988), & v_2=(15048,39042),\\
+v_3=(52037,-34052), & v_4=(53972,-28045),\\
+v_5=(29003,-27963), & v_6=(13997,2000),\\
+v_7=(25023,55988), & v_8=(11040,-5034)
+\end{array}
+\]
+and one voter at $o=(15048,-27963)$, and the candidates
+\[
+\begin{array}{ll}
+c_1=(9952,-105998), & c_2=(47943,47054),\\
+c_3=(-17954,26989), & c_4=(62995,24017),\\
+c_5=(-42963,18038), & c_6=(59940,17029),\\
+c_7=(-38003,25974), & c_8=(-50968,-7958).
+\end{array}
+\]
+All preferences are strict, $o$ is the only median point, and $c_1$ is the only candidate nearest to $o$. Every $T$ with $c_1\in T$ and $|T|\le2$ has $\capt(d;T)\ge5k/(8k+1)$ for some $d$. The pair $\{c_3,c_6\}$ has all captures at most $2k/(8k+1)$. The voters can be made distinct without changing any of this.
+\end{proposition}
+
+\begin{proof}
+Figure~\ref{fig:two}(b) shows the points. In the $x$-direction three of the points $v_i$ lie below $o$, one on the same line, and four above; the same holds in the $y$-direction. As $4k<(8k+1)/2$, the point $o$ is the only median point. The distances from $o$ to $c_1,\dots,c_8$ are $83131$, $107912$, $87954$, $99927$, $104012$, $89884$, $106988$ and $86021$, so $c_1$ is nearest. For each of the nine points the distances to the candidates are different, and two of them differ by at least $786$. Table~\ref{tab:sharp} lists for each $T$ a challenger and at least five of the points $v_i$ that are nearer to it than to all of $T$. So the capture is at least $5k/(8k+1)$.
+
+Against $\{c_3,c_6\}$ the candidates $c_1$, $c_2$, $c_4$, $c_5$, $c_7$, $c_8$ win the voters at $o$; $v_2,v_7$; $v_7$; $v_1$; $v_1$; and $o,v_1$. This is at most $2k$ voters.
+
+Move the copies of $v_2$ vertically and all other copies of the $v_i$ horizontally, each by less than $393$. Then every difference of two distances changes by less than $786$, so all preferences are kept. A copy of $v_2$ stays on the vertical line through $o$, a copy of $v_5$ stays on the horizontal line through $o$, and no other copy crosses one of these lines. So $o$ stays the only median point.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{c|cccccccc}
+$T$ & $\{c_1\}$ & $\{c_1,c_2\}$ & $\{c_1,c_3\}$ & $\{c_1,c_4\}$ & $\{c_1,c_5\}$ & $\{c_1,c_6\}$ & $\{c_1,c_7\}$ & $\{c_1,c_8\}$\\
+\hline
+challenger & $c_2$ & $c_4$ & $c_2$ & $c_6$ & $c_6$ & $c_3$ & $c_4$ & $c_4$\\
+indices $i$ & 2345678 & 34568 & 23457 & 34568 & 2345678 & 12678 & 234567 & 234567
+\end{tabular}
+\caption{Challengers of the sets $T$ that contain $c_1$, and the points $v_i$ they win.}\label{tab:sharp}
+\end{table}
+
+This proves Theorem~\ref{thm:C}(ii), and for the maximum norm we take the images of all points. By the last statement of the proposition a constant below $5/8$ for pairs would have to come from pairs without a candidate nearest to the median point.
+
+\section{At most eight candidates}\label{sec:eight}
+
+We say that a pair $T$ is \emph{good} if $\capt(d;T)\le1/2$ for every $d\in C$, and that $a$ \emph{beats} $b$ if $\mu\pre ab>1/2$. This section proves Theorem~\ref{thm:D}. By the isometry we may use the city-block distance. If $|C|\leq 2$, take $T=C$. So let $|C|\ge3$, and suppose that no pair is good. We call $d$ a \emph{challenger} of $T$ if $\capt(d;T)>1/2$. In this section $Q_1,\dots,Q_4$ are the open quadrants.
+
+\subsection{Reduction to tournaments}
+
+\begin{lemma}\label{lem:seven}
+If no pair is good, then every pair of candidates is beaten by a common candidate, every candidate is beaten by at least three others, and $|C|\ge7$.
+\end{lemma}
+
+\begin{proof}
+A challenger $d$ of $\{a,b\}$ has $\mu\pre da,\mu\pre db\ge\capt(d;\{a,b\})>1/2$, so it beats $a$ and $b$. No two candidates beat each other. Let $I(c)$ be the set of the candidates that beat $c$. It is not empty. For $x\in I(c)$ the pair $\{c,x\}$ is beaten by a common candidate, which lies in $I(c)$ and beats $x$. So every member of $I(c)$ is beaten by a member of $I(c)$, and this forces $|I(c)|\ge3$. The number of ordered pairs $(a,b)$ such that $a$ beats $b$ is at least $3|C|$ and at most $|C|(|C|-1)/2$, so $|C|\ge7$.
+\end{proof}
+
+\begin{lemma}\label{lem:normal}
+Suppose that no pair is good. Then there are a set of candidates with $|C|$ members and an absolutely continuous probability measure, again denoted by $C$ and $\mu$, with the following properties.
+\begin{enumerate}
+\item[(N1)] The point $0$ is a median point. The open quadrants $Q_1$, $Q_2$, $Q_3$, $Q_4$ have measures $g$, $h$, $g$, $h$ with $g+h=1/2$.
+\item[(N2)] No candidate lies on a coordinate axis, no two candidates have the same norm, no two candidates share the value of $\sigma$ or $\delta$, and none of the inequalities in Table~\ref{tab:options} is an equality.
+\item[(N3)] Of any two candidates exactly one beats the other.
+\item[(N4)] Every pair of candidates has a challenger.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For every pair $T$ fix a challenger. The captures of these challengers exceed $1/2$, and they rest on finitely many strict inequalities between distances. So a small move of the candidates makes them generic, and the captures stay above $1/2$. In particular no two candidates $a$, $b$ share $\sigma$ or $\delta$, so the set of the points equally far from $a$ and $b$ has area $0$. Replace each voter by the uniform distribution on a small square around it. For small squares the captures stay above $1/2$, and $\mu$ is absolutely continuous.
+
+Choose a point $v_0$ that is equally far from no two candidates, and let $\nu$ be the uniform distribution on a square around $v_0$ on which the ranking of the candidates is constant. Then $\nu\pre ab\in\{0,1\}$ for all $a\neq b$. For small $\eta>0$ the measure $(1-\eta)\mu+\eta\nu$ keeps the captures above $1/2$, and for all but finitely many $\eta$ it gives every set $\pre ab$ a measure other than $1/2$. We replace $\mu$ by such a measure. As the points equally far from $a$ and $b$ have measure $0$, exactly one of $\pre ab$ and $\pre ba$ has measure above $1/2$. This is (N3).
+
+Translate so that a median point is $0$. As $\mu$ gives lines measure $0$, each of the half-planes $x<0$, $x>0$, $y<0$, $y>0$ has measure exactly $1/2$, and (N1) follows. All measures $\mu\pre ab$ and all captures depend continuously on the candidates near the present position, since the sets of equally far points have measure $0$. So a last small move of the candidates gives (N2) and keeps (N3) and (N4).
+\end{proof}
+
+By (N3) the relation ``beats'' is a \emph{tournament} on $C$: a directed graph with exactly one arc between any two vertices. By (N4) every two vertices are beaten by a common third one.
+
+\begin{lemma}\label{lem:paley}
+Up to isomorphism there is only one tournament on seven vertices in which every two vertices are beaten by a common vertex: the \emph{Paley tournament}, in which $i\in\mathbb Z/7$ beats $i+1$, $i+2$ and $i+4$.
+\end{lemma}
+
+\begin{proof}
+As in Lemma~\ref{lem:seven} every vertex is beaten by at least three others. There are $21=7\cdot3$ arcs, so every vertex is beaten by exactly three and beats exactly three. Each vertex beats both members of three pairs. This gives $21$ incidences for $21$ pairs, so every pair is beaten by exactly one common vertex.
+
+Let $I(c)$ and $O(c)$ be the sets of the vertices that beat $c$ and that are beaten by $c$. By the proof of Lemma~\ref{lem:seven} $I(c)$ is a directed triangle; let it be $x_1\to x_2\to x_3\to x_1$, with indices modulo $3$. Each $x_i$ beats $c$ and $x_{i+1}$, so it beats exactly one member of $O(c)$. For $y\in O(c)$ the common vertex that beats $c$ and $y$ is in $I(c)$, so exactly one $x_i$ beats $y$. So we can write $O(c)=\{y_1,y_2,y_3\}$ such that $x_i$ beats $y_i$ and no other $y_j$. The vertices that beat $x_i$ are $x_{i-1}$, $y_{i-1}$ and $y_{i+1}$, and those that beat $y_{i+1}$ are $c$, $x_{i+1}$ and one $y_j$. So the common vertex that beats $x_i$ and $y_{i+1}$ is $y_{i-1}$, and $y_{i-1}$ beats $y_{i+1}$. All arcs are determined. The Paley tournament has the property, because every nonzero residue modulo $7$ is a difference of two members of $\{1,2,4\}$.
+\end{proof}
+
+On eight vertices there are exactly five such tournaments up to isomorphism. This is a finite check over all $2^{28}$ tournaments with vertices $0,\dots,7$: exactly $109440$ of them have the property, which is the number of the labelled copies of the five. In one of the five a vertex $z$ beats nobody. If $C$ has this tournament, then the challenger of a pair in $C\setminus\{z\}$ is not $z$, so $C\setminus\{z\}$ is a set of seven candidates without a good pair. Hence it is enough to exclude the Paley tournament and the four others, which are given in Table~\ref{tab:trees}.
+
+\subsection{Local facts}
+
+Assume (N1) to (N4). Let $c,d$ be two candidates with $\nrm c<\nrm d$. Rotate the plane by a multiple of $90$ degrees so that $c\in Q_1$, and put $s=\nrm c=\sigma(c)$ and $w=\delta(c)$. Table~\ref{tab:options} lists for each quadrant of $d$ two or three \emph{options}, given by inequalities for $\sigma(d)$ and $\delta(d)$, and the quadrants that can contain points of $\pre dc$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lll@{\qquad}lll}
+$d$ in & option & $\pre dc$ meets only & $d$ in & option & $\pre dc$ meets only\\
+\hline
+$Q_1$ & $d_y-c_y>|d_x-c_x|$ & $Q_1,Q_2$ & $Q_2$ & $\sigma(d)>s$ & $Q_1,Q_2$\\
+$Q_1$ & $d_x-c_x>|d_y-c_y|$ & $Q_1,Q_4$ & $Q_2$ & $\sigma(d)<-w$ & $Q_2,Q_3$\\
+$Q_3$ & $\delta(d)<-s$ & $Q_2,Q_3$ & $Q_2$ & $-w<\sigma(d)<s$ (arm) & $Q_1,Q_2,Q_3$\\
+$Q_3$ & $\delta(d)>s$ & $Q_3,Q_4$ & $Q_4$ & $\sigma(d)>s$ & $Q_1,Q_4$\\
+$Q_3$ & $|\delta(d)|<s$ (arm) & $Q_2,Q_3,Q_4$ & $Q_4$ & $\sigma(d)<w$ & $Q_3,Q_4$\\
+ & & & $Q_4$ & $w<\sigma(d)<s$ (arm) & $Q_1,Q_3,Q_4$
+\end{tabular}
+\caption{The options of a candidate $d$ relative to a candidate $c\in Q_1$ of smaller norm $s$, with $w=\delta(c)$.}\label{tab:options}
+\end{table}
+
+\begin{lemma}\label{lem:options}
+The options of Table~\ref{tab:options} cover all positions of $d$, and $\pre dc$ meets only the quadrants listed. If $d$ beats $c$, then its option is an arm. In particular no candidate beats a candidate of smaller norm in the same quadrant.
+\end{lemma}
+
+\begin{proof}
+In $Q_1$ the options cover all positions because $\sigma(d)>\sigma(c)$; in the other quadrants this is clear by (N2). By Fact~1 of Section~\ref{sec:pairs}, which uses only $\nrm d\ge\nrm c$, the set $\pre dc$ misses the open quadrant opposite to that of $d$. The proofs of Facts 2 and 3 show that $\pre dc$ lies in an open half-plane bounded by a coordinate axis unless the option is an arm: in $\{y>0\}$ or $\{x>0\}$ if $\sigma(d)>s$, in $\{x<0\}$ if $\sigma(d)<-w$ and $\delta(d)<-s$, and in $\{y<0\}$ if $\sigma(d)<w$ and $\delta(d)>s$. In $Q_2$ and $Q_4$ we have $|\delta(d)|=\nrm d>s$, and in $Q_3$ we have $\sigma(d)=-\nrm d<-s\le-|w|$. This gives the table. The half-planes have measure $1/2$, so $d$ does not beat $c$ in these cases.
+\end{proof}
+
+For three candidates $c,d,e$ with $\nrm c<\nrm d<\nrm e$ and $c$ rotated into $Q_1$, the \emph{type} (not to be confused with the types of Section~\ref{sec:three}) consists of the quadrants of $d$ and $e$, the options of $d$ and of $e$ relative to $c$, and the option of $e$ relative to $d$. There are $332$ types. For each type we determine the set of the pairs (quadrant of $v$, ranking of $c,d,e$ by $v$) that occur for some triple of this type and some point $v$ in general position. There are $24$ such pairs for a type, so $332\cdot24=7968$ entries. This is a finite computation: for a fixed type, quadrant and ranking, and a fixed choice of the signs of the differences of the coordinates of $v$ and of the candidates, all conditions are linear inequalities in the eight coordinates. An entry is excluded if each of these finitely many systems is infeasible, which is certified by a nonnegative rational combination of the inequalities that is contradictory. An entry is allowed if there is an integer solution. The result is that $5474$ entries are excluded and $2494$ are allowed, and that for $128$ types all entries are excluded, so that these types do not occur.
+
+\subsection{The case tree}
+
+Fix one of the five tournaments. By (N4) every pair $T$ has a challenger $f(T)$, and $f(T)$ is one of the vertices that beat both members of $T$. By a reflection let the candidate of least norm be in $Q_1$. Its name runs over representatives of the classes of vertices under the automorphisms of the tournament. The tree starts with the quadrants of three further candidates, up to the exchange of $x$ and $y$. Then it branches in three ways:
+\begin{itemize}
+\item over the four quadrants of a candidate;
+\item for two candidates in known quadrants, over which of the two has the smaller norm and over the options of the other one relative to it;
+\item for a pair $T$, over the common beaters of $T$, one of which is $f(T)$.
+\end{itemize}
+At each node we know a partial order of the norms, some quadrants, some options and a set $F(T)$ of possible challengers for each pair $T$. By Lemma~\ref{lem:options} the option of $d$ relative to $c$ is an arm when $d$ beats $c$ and $\nrm d>\nrm c$, and of two candidates in one quadrant the one that beats the other has the smaller norm. For each three candidates the table of types, taken over all types that are compatible with the node, gives the allowed pairs of a quadrant $Q_j$ and a ranking of the three. Let $R_j$ be the set of all rankings of $C$ whose restriction to every three candidates is allowed for $Q_j$. The voters in $Q_j$ have rankings in $R_j$, up to measure $0$.
+
+A leaf of the tree is of one of two kinds. Either the known data are contradictory, because the norms would be cyclic or some three candidates have no possible type. Or there is a \emph{certificate}: integers $L_T\ge0$ for the pairs $T$, with sum $S>0$, and integers $u_1,u_2,u_3,u_4$ such that
+\begin{equation}\label{eq:cert}
+\sum_{T:\ \text{some }d\in F(T)\text{ precedes both members of }T\text{ in }\rho}L_T\ \le\ u_j\qquad\text{for every }\rho\in R_j,\ j=1,2,3,4,
+\end{equation}
+and $u_1+u_3\le S$, $u_2+u_4\le S$. Such a leaf is impossible. Indeed, integrating \eqref{eq:cert} over the voters gives
+\[
+\sum_TL_T\capt(f(T);T)\le g(u_1+u_3)+h(u_2+u_4)\le(g+h)S=S/2 ,
+\]
+but every $\capt(f(T);T)$ exceeds $1/2$ and $S>0$.
+
+\begin{proposition}\label{prop:tree}
+For the Paley tournament on seven vertices and for the tournaments $\Gamma_1$, $\Gamma_2$, $\Gamma_3$, $\Gamma_4$ of Table~\ref{tab:trees} there are complete case trees in which every leaf is contradictory or has a certificate. Their sizes are given in Table~\ref{tab:trees}.
+\end{proposition}
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrr}
+tournament & the vertex $i$ beats the $i$-th set, $i=0,1,2,\dots$ & nearest & branchings & certificates & contradictory\\
+\hline
+Paley & 124, 235, 346, 045, 156, 026, 013 & 1 & 613 & 1257 & 198\\
+$\Gamma_1$ & 567, 0567, 0147, 0126, 0135, 237, 245, 346 & 4 & 110644 & 178311 & 87081\\
+$\Gamma_2$ & 567, 067, 0147, 0126, 0135, 1237, 245, 346 & 8 & 77246 & 141341 & 49631\\
+$\Gamma_3$ & 67, 0567, 0147, 0126, 0135, 0237, 245, 346 & 8 & 42775 & 81484 & 22469\\
+$\Gamma_4$ & 7, 0567, 0147, 0126, 0135, 0237, 0245, 346 & 4 & 13618 & 26105 & 6103
+\end{tabular}
+\caption{The five tournaments and their case trees: the number of representatives for the candidate of least norm, of branchings, of leaves with a certificate and of contradictory leaves.}\label{tab:trees}
+\end{table}
+
+The proof of Proposition~\ref{prop:tree} is a computation. The certificates were found by linear programming and rounded to integers. To verify a tree one checks in integers that at every branching each possibility that is not listed is contradictory, that the roots of the tree cover all quadrants of the three candidates and all representatives of the candidate of least norm, that every leaf called contradictory is so, and that every certificate satisfies \eqref{eq:cert}. For the last point one has to compute, for each $j$, the maximum of the left-hand side over $\rho\in R_j$. This can be done by building $\rho$ from the front: the gain from adding a candidate and the restrictions on three candidates depend only on the candidate and on the set of those already placed, so a table over the $2^{|C|}$ subsets suffices.
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}]
+Suppose that no pair is good. By Lemma~\ref{lem:seven} we have $|C|\in\{7,8\}$. By Lemmas~\ref{lem:normal} and \ref{lem:paley} and the list of tournaments on eight vertices we may assume (N1) to (N4) with one of the five tournaments of Table~\ref{tab:trees}. By Proposition~\ref{prop:tree} the position of the candidates and the choice of the challengers lead to a leaf, and every leaf is impossible. So some pair is good. For an odd number of voters and strict preferences a good pair is a Condorcet winning set.
+\end{proof}
+
+\section{Further examples and observations}\label{sec:further}
+
+\subsection{Three candidates cannot do better than \texorpdfstring{$3/8$}{3/8}}
+
+\begin{example}\label{ex:three}
+The constant $1/2$ in Theorem~\ref{thm:A}(i) cannot be replaced by a constant below $3/8$. Consider the voters and candidates
+\[
+\begin{array}{llll}
+v_1=(158,194), & v_2=(170,80), & v_3=(230,188), & v_4=(62,164),\\
+c_1=(200,254), & c_2=(110,254), & c_3=(146,56), & c_4=(236,116)
+\end{array}
+\]
+and their copies moved by $(500,500)$. The rankings of the first four candidates are $c_1c_2c_3c_4$ for $v_1$, $c_3c_4c_1c_2$ for $v_2$, $c_4c_1c_2c_3$ for $v_3$ and $c_2c_3c_4c_1$ for $v_4$. So all four are cyclic shifts of one ranking, and each of the four candidates is first once. With indices modulo $4$, three of the four voters prefer $c_{i-1}$ to $c_i$. Every voter is nearer to all candidates of its own copy than to those of the other copy, and all eight rankings are strict. A set $T$ with three members has at most one member in one of the copies. In this copy some candidate is preferred to all of $T$ by at least three voters. So every $T$ with $|T|\le3$ has a capture of at least $3/8$. The single copy is the kind of election that shows that $3/4$ is best possible for one candidate \cite{AH}, and placing copies far apart is a standard step.
+\end{example}
+
+\subsection{The three-out-of-four rule}
+
+For a unique median point let $q_j$ be the candidate nearest to it in the closed quadrant $Q_j$ at this point. The four candidates $q_1,\dots,q_4$ form a Condorcet winning set \cite{LVS}. Version~4 of \cite{LVS} argues for the bound $3$ by showing that one of them can be left out. This is not always so.
+
+\begin{example}\label{ex:rule}
+Take the nine voters
+\[
+\begin{gathered}
+(102,-1),\ (-154,-5),\ (26,74),\ (25,79),\ (-10,95),\\
+(-11,88),\ (4,-146),\ (6,-156),\ (3,-150)
+\end{gathered}
+\]
+numbered from $1$ to $9$, and the eight candidates
+\[
+\begin{array}{llll}
+c_1=(122,12), & c_2=(-109,0), & c_3=(-29,-47), & c_4=(19,-56),\\
+c_5=(118,106), & c_6=(-89,67), & c_7=(-16,-72), & c_8=(24,-77).
+\end{array}
+\]
+All preferences are strict and $(4,-1)$ is the only median point. The candidates nearest to it in the four quadrants are $c_1$, $c_2$, $c_3$ and $c_4$. Against $\{c_1,c_2,c_3\}$ the candidate $c_8$ wins the voters $3,4,7,8,9$; against $\{c_1,c_2,c_4\}$ the candidate $c_7$ wins $5,6,7,8,9$; against $\{c_1,c_3,c_4\}$ the candidate $c_6$ wins $2,3,4,5,6$; and against $\{c_2,c_3,c_4\}$ the candidate $c_5$ wins $1,3,4,5,6$. So each of the four triples loses by five voters to four. This concerns the rule, not the bound: by Theorem~\ref{thm:A}(i) some three candidates win.
+\end{example}
+
+\subsection{Symmetric voters}
+
+The following is a simple observation.
+
+\begin{proposition}\label{prop:sym}
+Consider the plane with the city-block distance or the maximum norm, or a Euclidean space of any dimension. Let $\mu$ be a probability measure of finite support that is symmetric about a point $o$, let $c$ be a candidate nearest to $o$, and let its mirror image $c'=2o-c$ be a candidate. Then $\capt(d;\{c,c'\})\le1/2$ for every $d\in C$.
+\end{proposition}
+
+\begin{proof}
+Put $o=0$, so $c'=-c$ and $\nrm d\ge\nrm c$. Let $E=\pre d{c,-c}$. By symmetry $-E=\pre{-d}{c,-c}$ has the same measure. If $E$ and $-E$ are disjoint, then $2\mu(E)\le1$. A point $v$ of both satisfies
+\begin{equation}\label{eq:sym}
+\max(\nrm{v-d},\nrm{v+d})<\min(\nrm{v-c},\nrm{v+c}).
+\end{equation}
+For the Euclidean norm the square of the left-hand side is $\nrm v^2+\nrm d^2+2|v\cdot d|$, and that of the right-hand side is $\nrm v^2+\nrm c^2-2|v\cdot c|$, which is not larger. So \eqref{eq:sym} is impossible.
+
+For the city-block distance, $0$ is a median point of $\mu$. By reflections in the axes let $c=(\alpha,\beta)$ with $\alpha,\beta\ge0$, and put $s=\alpha+\beta$ and $w=\alpha-\beta$. Let $Q_1,\dots,Q_4$ be the closed quadrants, as in Section~\ref{sec:pairs}. If $d\in Q_1$, then $\mu\pre dc\le1/2$ by Fact~2 of that section. If $d\in Q_3$, then $\mu\pre d{-c}\le1/2$ in the same way. Otherwise $d$ lies in $Q_2$ or $Q_4$, so $|\delta(d)|=\nrm d\ge s\ge|w|$. Suppose that $v$ satisfies \eqref{eq:sym}. Then so does $-v$, and we may assume that $\sigma(v)\ge0$. So $|\sigma(v)-s|\le\max(\sigma(v),s)$ and
+\[
+\nrm{v-c}\le\max(\sigma(v),\,s,\,|\delta(v)|+|w|)\le\max(|\sigma(v)|+|\sigma(d)|,\,|\delta(v)|+|\delta(d)|)=\max(\nrm{v-d},\nrm{v+d}),
+\]
+a contradiction. The maximum norm follows by the isometry, which keeps the symmetry.
+\end{proof}
+
+\section{Computations}\label{sec:comp}
+
+Theorems~\ref{thm:A}(i), \ref{thm:B}(i) and \ref{thm:C}(i), Corollary~\ref{cor:vC} and Proposition~\ref{prop:sym} do not use a computer. Theorem~\ref{thm:even}, Examples~\ref{ex:six}, \ref{ex:three} and \ref{ex:rule} and Proposition~\ref{prop:sharp} rest on the comparison of distances between points with integer coordinates. These are printed here and can be checked by hand. Theorem~\ref{thm:D} rests on the reduction of Section~\ref{sec:eight}, which is proved by hand, and on three finite computations: the list of tournaments on eight vertices, the table of the $332$ types of three candidates, and Proposition~\ref{prop:tree}.
+
+\paragraph{Verification.}
+All computations that a statement rests on use integers or fractions. For the explicit elections the programs compute every capture from the definition. For Theorem~\ref{thm:even} they also compute the Condorcet dimension of the elections with $6,8,\dots,60$ voters over all sets of candidates, with repeated and with distinct voters.
+
+For Theorem~\ref{thm:D} the finite part was checked by two sets of programs that share no code. The list of tournaments was confirmed twice: one program runs over all labelled tournaments on eight vertices, the other leaves out only some in which a vertex is beaten by fewer than three others. The table of types was computed twice, with different methods for the linear systems. The two tables agree in every entry, and in the second computation each of the $2494$ allowed entries has an integer example and each excluded entry has rational certificates. The case trees were found by one program and verified by two others, which rebuild every node from the tournament and the table. One computes the maxima in \eqref{eq:cert} by a search over the allowed rankings, the other by the table over subsets described after Proposition~\ref{prop:tree}. For seven candidates there are two further trees, found and verified by different programs, that use only Table~\ref{tab:options} and Fact~4 of Section~\ref{sec:pairs} instead of the table of types. One has $739$ leaves with certificates after the use of symmetries, the other has $3677$ and uses no symmetry of the tournament.
+
+\paragraph{Formalization.}
+{\emergencystretch=5em The following is proved in Lean~4 with Mathlib, with no unproved hypothesis and only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Theorem~\ref{thm:A}(ii) is \texttt{all\_even\_dim\_three}, and \texttt{all\_even\_dim\_three\_max} for the maximum norm; the elections of Theorem~\ref{thm:even} are treated in \texttt{even\_elections}. Theorem~\ref{thm:B}(i) is \texttt{four\_voters} and Theorem~\ref{thm:B}(ii) is \texttt{condorcetDim\_le\_two}; the least number $6$ and the statement on even $n$, the latter for the city-block distance, are \texttt{six\_le\_of\_dim\_three} and \texttt{even\_dim\_three\_iff}. Theorem~\ref{thm:C}(i) is \texttt{pair\_five\_eighths\_borel}, and \texttt{pair\_five\_eighths\_max} for the maximum norm. Theorem~\ref{thm:C}(ii) and Proposition~\ref{prop:sharp} are \texttt{five\_eighths\_sharp}, for the city-block distance and for distinct voters. Examples~\ref{ex:six}, \ref{ex:three} and \ref{ex:rule} are formalized as well. Theorems~\ref{thm:A}(i) and \ref{thm:D}, Corollary~\ref{cor:vC} and Proposition~\ref{prop:sym} are not formalized.\par}
+
+\section{Open questions}\label{sec:open}
+
+\begin{question}
+Is there an election in the plane with the city-block distance, with an odd number of voters and strict preferences, that has Condorcet dimension $3$? Equivalently, are there $\mu$ and $C$ with $|C|\ge2$ such that every pair of candidates has a capture above $1/2$?
+\end{question}
+
+By Theorem~\ref{thm:D} such an election has at least nine candidates, and by Theorem~\ref{thm:C}(i) some pair in it has all captures at most $5/8$. The two forms of the question are equivalent: if every pair has a capture above $1/2$, this is still so after a small move of the candidates and after an approximation of $\mu$ by rational weights with an odd denominator.
+
+\begin{question}
+For $k=2,3$ let $\rho_k$ be the least constant such that for all $C$ and $\mu$ some $T\subseteq C$ with at most $k$ members has all captures at most $\rho_k$. What are $\rho_2$ and $\rho_3$?
+\end{question}
+
+We know that $1/2\le\rho_2\le5/8$, by Example~\ref{ex:six} and Theorem~\ref{thm:C}(i), and that $3/8\le\rho_3\le1/2$, by Example~\ref{ex:three} and Theorem~\ref{thm:A}(i). For one candidate the constant is $3/4$ \cite{AH}.
+
+\begin{question}
+For which other norms of the plane do three candidates always suffice?
+\end{question}
+
+Lassota, Vetta and von Stengel \cite{LVS} ask whether their bound extends to other norms. For the Euclidean norm four candidates suffice \cite{AH}. Our proof uses that every ball is a square whose vertices lie in the two directions in which the medians are taken.
+
+\section*{Acknowledgements}
+Bal\'azs Pej\'o was supported by the J\'anos Bolyai Research Scholarship of the Hungarian Academy of Sciences (BO/00148/26).
+
+\section*{Declaration of generative AI use}
+Bal\'azs Pej\'o, working with Claude Opus, found the results of this paper. Claude Opus wrote the arguments, the programs and the text, and Claude Fable and Claude Mythos checked them. The author takes full responsibility for the content of the published article.
+
+\section*{Data availability statement}
+The supplementary material, available at \url{https://github.com/pidzso/hh03}, contains the data of the explicit elections of Theorem~\ref{thm:even}, Proposition~\ref{prop:sharp} and Examples~\ref{ex:six}, \ref{ex:three} and \ref{ex:rule} with the programs that compute their captures, the table of the types of three candidates with the programs that certify it, the list of tournaments on eight vertices with the two programs that confirm it, the case trees and certificates of Proposition~\ref{prop:tree} with the programs that verify them, the two further case trees for seven candidates with their programs, the controls that must fail, and the Lean~4 formalization described in Section~\ref{sec:comp}. A program that reports a certificate of Proposition~\ref{prop:tree} as valid has recomputed the maxima in \eqref{eq:cert} from the table of types.
+
+{\small\begin{thebibliography}{99}
+
+\bibitem{AF} R. Aharoni, T. Fleiner, On a lemma of Scarf, J. Combin. Theory Ser. B 87 (2003) 72--80.
+
+\bibitem{AAG} P. Ashok, U. Azmi, S. Govindarajan, Small strong epsilon nets, Comput. Geom. 47 (2014) 899--909.
+
+\bibitem{AH} G. de Azevedo, U. Hennebelle, Condorcet-winning sets and peer selection in planar metric elections, preprint, arXiv:2608.27653v1, 2026.
+
+\bibitem{CLRVW} M. Charikar, A. Lassota, P. Ramakrishnan, A. Vetta, K. Wang, Six candidates suffice to win a voter majority, in: Proceedings of the 57th Annual ACM Symposium on Theory of Computing, 2025, pp. 1590--1601.
+
+\bibitem{ELS} E. Elkind, J. Lang, A. Saffidine, Condorcet winning sets, Soc. Choice Welf. 44 (2015) 493--517.
+
+\bibitem{Geist} C. Geist, Finding preference profiles of Condorcet dimension $k$ via SAT, preprint, arXiv:1402.4303v2, 2016.
+
+\bibitem{Hex} Elections with Condorcet Dimension 4, AI-generated manuscript without a human author, contributed by P. Ramakrishnan and K. Wang, unrefereed, Hexagon 2611.00898v1, 2026, \url{https://hexagonmath.org/2611.00898}.
+
+\bibitem{Langevin} L.-R. Langevin, The various ways to win an election, MSc thesis, McGill University, Montreal, 2026.
+
+\bibitem{LVS} A. Lassota, A. Vetta, B. von Stengel, The Condorcet dimension of metric spaces, preprint, arXiv:2410.09201v5, 2026.
+
+\bibitem{LVSj} A. Lassota, A. Vetta, B. von Stengel, The Condorcet dimension of metric spaces, Oper. Res. Lett. 65 (2026) 107396.
+
+\bibitem{SNL} H. Song, T. Nguyen, Y.-S. Lin, A few good choices, in: Proceedings of the 2026 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA), 2026, pp. 4861--4874.
+
+\end{thebibliography}}
+
+\end{document}
