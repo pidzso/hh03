@@ -1,4 +1,4 @@
-# python R/hh03/gen/mutate.py <empty folder>, from the project root: writes changed copies of the four files into the folder and
+# python R/hh03/gen/mutate.py <empty folder>, from the project root: writes changed copies of the five files into the folder and
 # compiles them one after the other. Every copy must be refused. Prints one line per copy: exit status, number of errors,
 # the theorems that no longer hold (their axioms contain sorryAx) and those that still do.
 import os,re,subprocess,sys,time
@@ -15,7 +15,15 @@ M=[("SmallElections","A","a candidate reflected","(31, 118), (54, 22)","(31, -11
    ("Sharp","B","5 k + 1 in place of 5 k","∃ d, 5 * k ≤ capture","∃ d, 5 * k + 1 ≤ capture"),
    ("Pairs","A","a smaller constant","5 / 8","3 / 5"),
    ("Pairs","B","an arm made larger","def Arm4 (c d : ℝ × ℝ) : Prop := c.1 + c.2 ≤ d.1 - d.2 ∧ c.1 - c.2 < d.1 + d.2 ∧ ",
-    "def Arm4 (c d : ℝ × ℝ) : Prop := c.1 + c.2 ≤ d.1 - d.2 ∧ ")]
+    "def Arm4 (c d : ℝ × ℝ) : Prop := c.1 + c.2 ≤ d.1 - d.2 ∧ "),
+   ("SmallElections","E","a single candidate in place of a pair","(∃ T : Finset C, T.card ≤ 2 ∧ CondorcetWinning P T) ∧ ∃ k, CondorcetDim P k ∧ k ≤ 2 := by",
+    "(∃ T : Finset C, T.card ≤ 1 ∧ CondorcetWinning P T) ∧ ∃ k, CondorcetDim P k ∧ k ≤ 2 := by"),
+   ("Sharp","C","k in place of 2 k, maximum distance","d {2, 5} ≤\n          2 * k := by","d {2, 5} ≤\n          k := by"),
+   ("Further","A","the farther candidate in place of the nearer one","theorem l1_sym_point {o c d : ℝ × ℝ} (h : l1 o c ≤ l1 o d)",
+    "theorem l1_sym_point {o c d : ℝ × ℝ} (h : l1 o d ≤ l1 o c)"),
+   ("Further","B","four beaters in place of three","3 ≤ (univ.filter fun d => B d c).card := by","4 ≤ (univ.filter fun d => B d c).card := by"),
+   ("Further","C","eight candidates in place of seven","    7 ≤ Fintype.card C := by\n  have hirr","    8 ≤ Fintype.card C := by\n  have hirr"),
+   ("Further","D","a cone made larger","theorem cone_east {c d v : ℝ × ℝ} (hd : |d.2 - c.2| ≤ d.1 - c.1)","theorem cone_east {c d v : ℝ × ℝ} (hd : |d.2 - c.2| ≤ d.1 - c.1 + 1)")]
 bad=0
 for f,k,what,a,b in M:
     s=open(os.path.join(src,f+".lean"),encoding="utf-8").read()

@@ -14,6 +14,8 @@
 // prefix order: "Q i n" branches over the quadrant of i; "P a b n" over which of a, b has the smaller norm and the option of the other one, each
 // child headed by "x y j", x nearer, j the number of the option of y relative to x in Table 4 (0 for the arm if y beats x, when it is the only
 // option); "F T n" over the challenger of the pair T; n is the number of children. "X" is a contradictory leaf, "L..." names a certificate.
+// The file is read strictly: every line is a certificate or a root, no certificate name or root occurs twice, all numbers are in range,
+// and a branching "P a b" has a != b.
 package main
 
 import (
@@ -301,7 +303,13 @@ type parser struct {
 	i int
 }
 
-func (p *parser) next() string { p.i++; return p.t[p.i-1] }
+func (p *parser) next() string {
+	if p.i >= len(p.t) {
+		panic("tree ends too early")
+	}
+	p.i++
+	return p.t[p.i-1]
+}
 func (p *parser) num() int {
 	x, e := strconv.Atoi(p.next())
 	if e != nil {
@@ -360,12 +368,21 @@ func (w *worker) node(p *parser, s state, where string) {
 	case "Q":
 		a = p.num()
 		n = p.num()
+		if a < 0 || a >= m {
+			panic("candidate out of range " + where)
+		}
 		for q := 0; q < 4; q++ {
 			want = append(want, child{a, 0, q})
 		}
 	case "P":
 		a, b = p.num(), p.num()
 		n = p.num()
+		if a < 0 || a >= m || b < 0 || b >= m {
+			panic("candidate out of range " + where)
+		}
+		if a == b { // no possibility at all: the norms of a and a cannot be compared
+			panic("branching over the norms of one candidate " + where)
+		}
 		if s.q[a] == 4 || s.q[b] == 4 {
 			panic("P before Q")
 		}
@@ -378,6 +395,9 @@ func (w *worker) node(p *parser, s state, where string) {
 	case "F":
 		a = p.num()
 		n = p.num()
+		if a < 0 || a >= len(pairs) {
+			panic("pair out of range " + where)
+		}
 		for d := 0; d < m; d++ {
 			if s.ch[a]>>d&1 == 1 {
 				want = append(want, child{a, 0, d})
@@ -424,7 +444,7 @@ func (w *worker) node(p *parser, s state, where string) {
 		seen[c] = true
 		z := apply(c)
 		w.cnt++
-		if w.cnt%53 == 0 && p.t[p.i] != "X" { // control: would this branch be missed if it were not listed?
+		if w.cnt%53 == 0 && p.i < len(p.t) && p.t[p.i] != "X" { // control: would this branch be missed if it were not listed?
 			w.mb++
 			if k == "F" || !w.contradictory(&z) {
 				w.mbr++
@@ -606,31 +626,41 @@ func main() {
 	}
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 1<<26), 1<<26)
+	reject := func(a ...any) {
+		fmt.Println(append([]any{"REJECTED"}, a...)...)
+		os.Exit(1)
+	}
 	for sc.Scan() {
 		l := sc.Text()
-		if l[0] == 'J' {
+		F := strings.Fields(l)
+		if len(F) < 2 || (F[0] != "J" && F[0] != "C") {
+			reject("line that is neither a certificate nor a root")
+		}
+		if F[0] == "J" {
 			jobs = append(jobs, l)
 			continue
-		}
-		F := strings.Fields(l)
-		if F[0] != "C" {
-			panic("line " + l[:20])
 		}
 		var c [3][]int
 		for _, x := range F[2:] {
 			y := strings.Split(x, ":")
+			if len(y) != 3 {
+				reject("certificate line", F[1])
+			}
 			for k := 0; k < 3; k++ {
 				v, e := strconv.Atoi(y[k])
-				if e != nil {
-					panic(e)
+				if e != nil || v < 0 || (k == 0 && v >= len(pairs)) || (k == 2 && v >= 1<<m) {
+					reject("certificate line", F[1])
 				}
 				c[k] = append(c[k], v)
 			}
 		}
-		if _, ok := certs[F[1][1:]]; ok {
-			panic("double id")
+		if _, ok := certs[F[1][1:]]; ok || len(F[1]) < 2 {
+			reject("certificate name used twice", F[1])
 		}
 		certs[F[1][1:]] = c
+	}
+	if sc.Err() != nil {
+		reject("reading the tree file", sc.Err())
 	}
 	// start state
 	start := func(c1 int) state {
@@ -686,11 +716,16 @@ func main() {
 	for _, j := range jobs {
 		F := strings.Fields(strings.SplitN(j, "|", 2)[0])
 		var x [7]int
-		if len(F) != 8 {
-			panic("J")
+		if len(F) != 8 || !strings.Contains(j, "|") {
+			reject("root line")
 		}
 		for i := range x {
-			x[i], _ = strconv.Atoi(F[i+1])
+			v, e := strconv.Atoi(F[i+1])
+			quadrant := i == 2 || i == 4 || i == 6
+			if e != nil || v < 0 || (quadrant && v > 3) || (!quadrant && v >= m) {
+				reject("root line: number out of range")
+			}
+			x[i] = v
 		}
 		r := roots[x[0]]
 		if r == nil {
@@ -698,7 +733,10 @@ func main() {
 			roots[x[0]] = r
 		}
 		if r.d != [3]int{x[1], x[3], x[5]} {
-			panic("roots differ")
+			reject("roots differ")
+		}
+		if r.q[[3]int{x[2], x[4], x[6]}] {
+			reject("root given twice")
 		}
 		r.q[[3]int{x[2], x[4], x[6]}] = true
 	}

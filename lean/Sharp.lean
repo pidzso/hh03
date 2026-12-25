@@ -570,8 +570,115 @@ theorem five_eighths_optimal (δ : ℝ) (hδ : δ < 5 / 8) :
 
 end Sharp
 
+section SharpMax
+
+/-- the maximum distance -/
+def linf (p q : ℝ × ℝ) : ℝ := max |p.1 - q.1| |p.2 - q.2|
+
+/-- the map of the plane that turns the city-block distance into the maximum distance -/
+def rot (p : ℝ × ℝ) : ℝ × ℝ := (p.1 + p.2, p.1 - p.2)
+
+theorem linf_rot (p q : ℝ × ℝ) : linf (rot p) (rot q) = l1 p q := by
+  have h1 : (rot p).1 - (rot q).1 = (p.1 - q.1) + (p.2 - q.2) := by simp only [rot]; ring
+  have h2 : (rot p).2 - (rot q).2 = (p.1 - q.1) - (p.2 - q.2) := by simp only [rot]; ring
+  rw [linf, h1, h2, l1]
+  generalize p.1 - q.1 = a
+  generalize p.2 - q.2 = b
+  rcases abs_cases a with ⟨h3, h3'⟩ | ⟨h3, h3'⟩ <;> rcases abs_cases b with ⟨h4, h4'⟩ | ⟨h4, h4'⟩ <;>
+    rcases abs_cases (a + b) with ⟨h5, h5'⟩ | ⟨h5, h5'⟩ <;> rcases abs_cases (a - b) with ⟨h6, h6'⟩ | ⟨h6, h6'⟩ <;>
+    rw [h3, h4, h5, h6] <;> rcases max_cases (a + b) (a - b) with h | h <;> grind
+
+/-- `o` is a median point for the maximum distance: each of the four open half-planes given by the two diagonal lines
+through `o` contains at most half of the voters -/
+def IsMedianPointMax {V : Type*} [Fintype V] (voter : V → ℝ × ℝ) (o : ℝ × ℝ) : Prop :=
+  2 * (univ.filter fun v => (voter v).1 + (voter v).2 < o.1 + o.2).card ≤ Fintype.card V ∧
+  2 * (univ.filter fun v => o.1 + o.2 < (voter v).1 + (voter v).2).card ≤ Fintype.card V ∧
+  2 * (univ.filter fun v => (voter v).1 - (voter v).2 < o.1 - o.2).card ≤ Fintype.card V ∧
+  2 * (univ.filter fun v => o.1 - o.2 < (voter v).1 - (voter v).2).card ≤ Fintype.card V
+
+theorem isMedianPointMax_rot {V : Type*} [Fintype V] (x : V → ℝ × ℝ) (m : ℝ × ℝ) :
+    IsMedianPointMax (fun v => rot (x v)) m ↔ IsMedianPoint x ((m.1 + m.2) / 2, (m.1 - m.2) / 2) := by
+  have e1 : ∀ v, ((rot (x v)).1 + (rot (x v)).2 < m.1 + m.2) ↔ (x v).1 < (m.1 + m.2) / 2 := by
+    intro v
+    have h : (rot (x v)).1 + (rot (x v)).2 = 2 * (x v).1 := by simp only [rot]; ring
+    rw [h]; constructor <;> intro h' <;> linarith
+  have e2 : ∀ v, (m.1 + m.2 < (rot (x v)).1 + (rot (x v)).2) ↔ (m.1 + m.2) / 2 < (x v).1 := by
+    intro v
+    have h : (rot (x v)).1 + (rot (x v)).2 = 2 * (x v).1 := by simp only [rot]; ring
+    rw [h]; constructor <;> intro h' <;> linarith
+  have e3 : ∀ v, ((rot (x v)).1 - (rot (x v)).2 < m.1 - m.2) ↔ (x v).2 < (m.1 - m.2) / 2 := by
+    intro v
+    have h : (rot (x v)).1 - (rot (x v)).2 = 2 * (x v).2 := by simp only [rot]; ring
+    rw [h]; constructor <;> intro h' <;> linarith
+  have e4 : ∀ v, (m.1 - m.2 < (rot (x v)).1 - (rot (x v)).2) ↔ (m.1 - m.2) / 2 < (x v).2 := by
+    intro v
+    have h : (rot (x v)).1 - (rot (x v)).2 = 2 * (x v).2 := by simp only [rot]; ring
+    rw [h]; constructor <;> intro h' <;> linarith
+  have f1 : (univ.filter fun v => (rot (x v)).1 + (rot (x v)).2 < m.1 + m.2) =
+      univ.filter fun v => (x v).1 < (m.1 + m.2) / 2 := Finset.filter_congr fun v _ => e1 v
+  have f2 : (univ.filter fun v => m.1 + m.2 < (rot (x v)).1 + (rot (x v)).2) =
+      univ.filter fun v => (m.1 + m.2) / 2 < (x v).1 := Finset.filter_congr fun v _ => e2 v
+  have f3 : (univ.filter fun v => (rot (x v)).1 - (rot (x v)).2 < m.1 - m.2) =
+      univ.filter fun v => (x v).2 < (m.1 - m.2) / 2 := Finset.filter_congr fun v _ => e3 v
+  have f4 : (univ.filter fun v => m.1 - m.2 < (rot (x v)).1 - (rot (x v)).2) =
+      univ.filter fun v => (m.1 - m.2) / 2 < (x v).2 := Finset.filter_congr fun v _ => e4 v
+  show (2 * (univ.filter fun v => (rot (x v)).1 + (rot (x v)).2 < m.1 + m.2).card ≤ Fintype.card V ∧
+      2 * (univ.filter fun v => m.1 + m.2 < (rot (x v)).1 + (rot (x v)).2).card ≤ Fintype.card V ∧
+      2 * (univ.filter fun v => (rot (x v)).1 - (rot (x v)).2 < m.1 - m.2).card ≤ Fintype.card V ∧
+      2 * (univ.filter fun v => m.1 - m.2 < (rot (x v)).1 - (rot (x v)).2).card ≤ Fintype.card V) ↔
+    (2 * (univ.filter fun v => (x v).1 < (m.1 + m.2) / 2).card ≤ Fintype.card V ∧
+      2 * (univ.filter fun v => (m.1 + m.2) / 2 < (x v).1).card ≤ Fintype.card V ∧
+      2 * (univ.filter fun v => (x v).2 < (m.1 - m.2) / 2).card ≤ Fintype.card V ∧
+      2 * (univ.filter fun v => (m.1 - m.2) / 2 < (x v).2).card ≤ Fintype.card V)
+  rw [f1, f2, f3, f4]
+
+theorem half_eq_iff (m o : ℝ × ℝ) : ((m.1 + m.2) / 2, (m.1 - m.2) / 2) = o ↔ m = rot o := by
+  constructor
+  · intro h
+    have h1 : (m.1 + m.2) / 2 = o.1 := congrArg Prod.fst h
+    have h2 : (m.1 - m.2) / 2 = o.2 := congrArg Prod.snd h
+    exact Prod.ext (show m.1 = o.1 + o.2 by linarith) (show m.2 = o.1 - o.2 by linarith)
+  · intro h
+    have h1 : m.1 = o.1 + o.2 := congrArg Prod.fst h
+    have h2 : m.2 = o.1 - o.2 := congrArg Prod.snd h
+    exact Prod.ext (show (m.1 + m.2) / 2 = o.1 by linarith) (show (m.1 - m.2) / 2 = o.2 by linarith)
+
+/-- **Theorem C(ii) and Proposition 6.2 for the maximum distance.** The images of the voters and candidates of
+`five_eighths_sharp` under `(x, y) ↦ (x + y, x - y)`: `8 k + 1` voters at different points rank the eight candidates
+strictly by the maximum distance; the image of `(15048, -27963)` is the only median point (for the diagonal lines);
+candidate 0 is the only candidate nearest to it; against every set of at most two candidates that contains candidate 0
+some candidate captures at least `5 k` voters; against the pair of the candidates 2, 5 no candidate captures more than
+`2 k` voters. -/
+theorem five_eighths_sharp_max (k : ℕ) (hk : 1 ≤ k) :
+    ∃ voter : Fin (8 * k + 1) → ℝ × ℝ, Function.Injective voter ∧
+      StrictPref (fun v a b => linf (voter v) (rot (pt (sharpCand a))) < linf (voter v) (rot (pt (sharpCand b)))) ∧
+      (∀ m, IsMedianPointMax voter m ↔ m = rot (pt (15048, -27963))) ∧
+      (∀ j, j ≠ 0 → linf (rot (pt (15048, -27963))) (rot (pt (sharpCand 0))) <
+        linf (rot (pt (15048, -27963))) (rot (pt (sharpCand j)))) ∧
+      (∀ T : Finset (Fin 8), 0 ∈ T → T.card ≤ 2 → ∃ d : Fin 8, 5 * k ≤ capture
+        (fun v a b => linf (voter v) (rot (pt (sharpCand a))) < linf (voter v) (rot (pt (sharpCand b)))) d T) ∧
+      ∀ d, capture
+        (fun v a b => linf (voter v) (rot (pt (sharpCand a))) < linf (voter v) (rot (pt (sharpCand b)))) d {2, 5} ≤
+          2 * k := by
+  obtain ⟨x, h1, h2, h3, h4, h5, h6⟩ := five_eighths_sharp k hk
+  refine ⟨fun v => rot (x v), ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro u v h
+    apply h1
+    have a1 : (x u).1 + (x u).2 = (x v).1 + (x v).2 := congrArg Prod.fst h
+    have a2 : (x u).1 - (x u).2 = (x v).1 - (x v).2 := congrArg Prod.snd h
+    exact Prod.ext (by linarith) (by linarith)
+  · simp only [linf_rot]; exact h2
+  · intro m
+    rw [isMedianPointMax_rot, h3, half_eq_iff]
+  · simp only [linf_rot]; exact h4
+  · simp only [linf_rot]; exact h5
+  · simp only [linf_rot]; exact h6
+
+end SharpMax
+
 end HH03
 
 #print axioms HH03.condorcetWinning_iff
 #print axioms HH03.five_eighths_sharp
 #print axioms HH03.five_eighths_optimal
+#print axioms HH03.five_eighths_sharp_max

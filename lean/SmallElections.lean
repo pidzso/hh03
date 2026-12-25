@@ -553,6 +553,26 @@ theorem condorcetDim_le_two [Finite C] [Nonempty C] (hV0 : 0 < Fintype.card V) (
     refine le_trans (hk.2 ⟨univ, rfl, fun d hd => absurd (mem_univ d) hd⟩) ?_
     rw [card_univ]; omega
 
+/-- **Theorem B(ii) with the winning set.** With 1 to 5 voters and strict rankings some set of at most two candidates is a
+Condorcet winning set; so the Condorcet dimension exists and is at most 2. -/
+theorem exists_dim_le_two [Finite C] [Nonempty C] (hV0 : 0 < Fintype.card V) (hV : Fintype.card V ≤ 5)
+    (P : V → C → C → Prop) (hP : StrictPref P) :
+    (∃ T : Finset C, T.card ≤ 2 ∧ CondorcetWinning P T) ∧ ∃ k, CondorcetDim P k ∧ k ≤ 2 := by
+  classical
+  have : Nonempty V := Fintype.card_pos_iff.1 hV0
+  have hex : ∃ T : Finset C, T.card ≤ 2 ∧ CondorcetWinning P T := by
+    by_cases hC : 2 ≤ Nat.card C
+    · obtain ⟨T, hT, h⟩ := at_most_five_voters hV0 hV hC P hP
+      exact ⟨T, hT.le, (condorcetWinning_iff hP T).2 h⟩
+    · have := Fintype.ofFinite C
+      rw [Nat.card_eq_fintype_card] at hC
+      exact ⟨univ, by rw [card_univ]; omega, fun d hd => absurd (mem_univ d) hd⟩
+  refine ⟨hex, ?_⟩
+  obtain ⟨T, hT, hw⟩ := hex
+  have hne : ∃ m, ∃ T : Finset C, T.card = m ∧ CondorcetWinning P T := ⟨T.card, T, rfl, hw⟩
+  refine ⟨Nat.find hne, ⟨Nat.find_spec hne, fun j hj => Nat.find_min' hne hj⟩, ?_⟩
+  exact (Nat.find_min' hne ⟨T, rfl, hw⟩).trans hT
+
 end FourVoters
 
 section EvenElections
@@ -715,6 +735,23 @@ theorem all_even_dim_three_max (n : ℕ) (hn : Even n) (h6 : 6 ≤ n) :
   · simp only [linf_rot]; exact h2
   · simp only [linf_rot]; exact h3
 
+/-- For even `n > 0` an election in the plane with the maximum distance, with `n` voters, strict preferences and
+Condorcet dimension 3, exists if and only if `n ≥ 6`. -/
+theorem even_dim_three_iff_max (n : ℕ) (hn : Even n) (h0 : 0 < n) :
+    (∃ (m : ℕ) (cand : Fin m → ℝ × ℝ) (voter : Fin n → ℝ × ℝ),
+      StrictPref (fun v a b => linf (voter v) (cand a) < linf (voter v) (cand b)) ∧
+      CondorcetDim (fun v a b => linf (voter v) (cand a) < linf (voter v) (cand b)) 3) ↔ 6 ≤ n := by
+  constructor
+  · rintro ⟨m, cand, voter, hP, hk⟩
+    obtain ⟨T, hT, -⟩ := hk.1
+    have hm : Nonempty (Fin m) := by
+      obtain ⟨a, -⟩ := Finset.card_pos.1 (by omega : 0 < T.card)
+      exact ⟨a⟩
+    simpa using six_le_of_dim_three (by simpa using h0) _ hP hk le_rfl
+  · intro h6
+    obtain ⟨voter, -, h1, h2⟩ := all_even_dim_three_max n hn h6
+    exact ⟨7, fun a => rot (pt (evenCand a)), voter, h1, h2⟩
+
 end EvenElections
 
 end HH03
@@ -731,3 +768,5 @@ end HH03
 #print axioms HH03.even_dim_three_iff
 #print axioms HH03.linf_rot
 #print axioms HH03.all_even_dim_three_max
+#print axioms HH03.exists_dim_le_two
+#print axioms HH03.even_dim_three_iff_max

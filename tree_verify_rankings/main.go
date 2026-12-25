@@ -10,6 +10,8 @@
 // prefix order: "Q i n" branches over the quadrant of i; "P a b n" over which of a, b has the smaller norm and the option of the other one, each
 // child headed by "x y j", x nearer, j the number of the option of y relative to x in Table 4 (0 for the arm if y beats x, when it is the only
 // option); "F T n" over the challenger of the pair T; n is the number of children. "X" is a contradictory leaf, "L..." names a certificate.
+// The file is read strictly: every line is a certificate or a root, no certificate name, root or pair of a certificate occurs twice, all
+// numbers are in range, a branching "P a b" has a != b, and every root line belongs to a root case.
 package main
 
 import (
@@ -255,6 +257,9 @@ var tok []string
 var pos, leaves, xleaves, branches int
 
 func num() int {
+	if pos >= len(tok) {
+		die("tree ends too early")
+	}
 	n, err := strconv.Atoi(tok[pos])
 	if err != nil {
 		die("number expected", tok[pos])
@@ -263,6 +268,9 @@ func num() int {
 	return n
 }
 func check(s state) {
+	if pos >= len(tok) {
+		die("tree ends too early")
+	}
 	switch h := tok[pos]; {
 	case h == "X":
 		pos++
@@ -298,6 +306,9 @@ func check(s state) {
 		pos++
 		branches++
 		i, n := num(), num()
+		if i < 0 || i >= m {
+			die("candidate out of range", i)
+		}
 		if s.q[i] >= 0 {
 			die("quadrant known")
 		}
@@ -306,7 +317,7 @@ func check(s state) {
 			t := s
 			t.q[i] = z
 			ok := t.norm()
-			if k < n && tok[pos] == strconv.Itoa(z) {
+			if k < n && pos < len(tok) && tok[pos] == strconv.Itoa(z) {
 				pos++
 				k++
 				check(t)
@@ -322,6 +333,12 @@ func check(s state) {
 		branches++
 		a, b, n := num(), num(), num()
 		k := 0
+		if a < 0 || a >= m || b < 0 || b >= m {
+			die("candidate out of range", a, b)
+		}
+		if a == b { // the norms of a and a cannot be compared: such a branching has no possibility at all
+			die("branching over the norms of one candidate", a)
+		}
 		if s.q[a] < 0 || s.q[b] < 0 {
 			die("pair without quadrants")
 		}
@@ -336,7 +353,7 @@ func check(s state) {
 				t.lt[x][y] = true
 				t.op[x][y] = o
 				ok := t.norm()
-				if k < n && tok[pos] == strconv.Itoa(x) && tok[pos+1] == strconv.Itoa(y) && tok[pos+2] == strconv.Itoa(j) {
+				if k < n && pos+2 < len(tok) && tok[pos] == strconv.Itoa(x) && tok[pos+1] == strconv.Itoa(y) && tok[pos+2] == strconv.Itoa(j) {
 					pos += 3
 					k++
 					check(t)
@@ -352,9 +369,12 @@ func check(s state) {
 		pos++
 		branches++
 		t, n := num(), num()
+		if t < 0 || t >= len(P) {
+			die("pair out of range", t)
+		}
 		for i := 0; i < n; i++ {
 			d := num()
-			if s.ch[t]>>d&1 == 0 {
+			if d < 0 || d >= m || s.ch[t]>>d&1 == 0 {
 				die("challenger repeated or impossible")
 			}
 			s.ch[t] &^= 1 << d
@@ -430,20 +450,42 @@ func main() {
 		l := sc.Text()
 		if strings.HasPrefix(l, "C ") {
 			w := strings.Fields(l)
+			if len(w) < 2 || certs[w[1]] != nil {
+				die("certificate line without a name, or a name used twice")
+			}
 			c := &cert{l: make([]int, len(P)), ch: make([]uint, len(P))}
+			seenT := make([]bool, len(P))
 			for _, z := range w[2:] {
-				var t, x, ch int
-				if n, _ := fmt.Sscanf(z, "%d:%d:%d", &t, &x, &ch); n != 3 {
+				y := strings.Split(z, ":")
+				if len(y) != 3 {
 					die("certificate line")
 				}
+				t, e1 := strconv.Atoi(y[0])
+				x, e2 := strconv.Atoi(y[1])
+				ch, e3 := strconv.Atoi(y[2])
+				if e1 != nil || e2 != nil || e3 != nil || t < 0 || t >= len(P) || x < 0 || ch < 0 || ch >= 1<<m {
+					die("certificate line")
+				}
+				if seenT[t] { // S is the sum of the weights L_T: a pair must not be entered twice
+					die("pair entered twice in a certificate", w[1], t)
+				}
+				seenT[t] = true
 				c.l[t], c.ch[t] = x, uint(ch)
 				c.s += x
 			}
 			certs[w[1]] = c
 		} else if strings.HasPrefix(l, "J ") {
-			h, r, _ := strings.Cut(l, "|")
+			h, r, found := strings.Cut(l, "|")
+			if _, twice := jobs[h]; twice || !found {
+				die("root line without a tree, or a root given twice")
+			}
 			jobs[h] = r
+		} else if strings.TrimSpace(l) != "" {
+			die("line that is neither a certificate nor a root")
 		}
+	}
+	if sc.Err() != nil {
+		die("reading the tree file", sc.Err())
 	}
 	// automorphism classes
 	cls := make([]int, m)
@@ -535,6 +577,9 @@ func main() {
 				die("trailing tokens")
 			}
 		}
+	}
+	if seen != len(jobs) {
+		die("root lines that belong to no root case:", len(jobs)-seen)
 	}
 	fmt.Println("ACCEPTED m", m, "tournament", os.Args[2], "candidates of least norm", roots, "root cases", seen, "branchings", branches, "certificate leaves", leaves, "contradictory leaves", xleaves, "certificates", len(certs), "nodes of the search over rankings", ndfs)
 }
